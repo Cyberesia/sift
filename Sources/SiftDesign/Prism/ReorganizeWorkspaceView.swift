@@ -18,6 +18,8 @@ public struct ReorganizeWorkspaceView: View {
     let onMoveToGather: () -> Void
     let onStartDiscover: () -> Void
     let planItems: [OrganizePlanItem]
+    /// False until the list has been worked out: an empty list then says nothing about the files.
+    let planReviewed: Bool
     let onPreviewPlan: () -> Void
     let onApproveSafe: () -> Void
     @State private var confirm: SiftConfirm?
@@ -42,6 +44,7 @@ public struct ReorganizeWorkspaceView: View {
         onMoveToGather: @escaping () -> Void,
         onStartDiscover: @escaping () -> Void,
         planItems: [OrganizePlanItem] = [],
+        planReviewed: Bool = false,
         onPreviewPlan: @escaping () -> Void = {},
         onApproveSafe: @escaping () -> Void = {},
         destinationPath: String = "",
@@ -64,6 +67,7 @@ public struct ReorganizeWorkspaceView: View {
         self.onMoveToGather = onMoveToGather
         self.onStartDiscover = onStartDiscover
         self.planItems = planItems
+        self.planReviewed = planReviewed
         self.onPreviewPlan = onPreviewPlan
         self.onApproveSafe = onApproveSafe
         self.destinationPath = destinationPath
@@ -98,17 +102,10 @@ public struct ReorganizeWorkspaceView: View {
     }
 
     private var approveTitle: String {
-        let name = activeDestinationName.isEmpty ? tr("the folder", "le dossier") : activeDestinationName
         if let blocker { return blocker.instruction }
+        guard planReviewed else { return tr("Review the list first", "Revoyez d’abord la liste") }
         guard readyCount > 0 else { return tr("Nothing new to file", "Rien de nouveau à ranger") }
-        switch transferMode {
-        case .move:
-            return tr("Move \(readyCount.grouped) files into \(name)", "Déplacer \(readyCount.grouped) \(frPlural(readyCount, "fichier", "fichiers")) dans \(name)")
-        case .copy:
-            return tr("Copy \(readyCount.grouped) files into \(name)", "Copier \(readyCount.grouped) \(frPlural(readyCount, "fichier", "fichiers")) dans \(name)")
-        case .copyThenConfirmDelete:
-            return tr("Copy \(readyCount.grouped) files into \(name), then ask", "Copier \(readyCount.grouped) \(frPlural(readyCount, "fichier", "fichiers")) dans \(name), puis demander")
-        }
+        return transferMode.fileTitle(count: readyCount, folderName: activeDestinationName)
     }
 
     public var body: some View {
@@ -162,16 +159,16 @@ public struct ReorganizeWorkspaceView: View {
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(planItems.isEmpty
+                Text(!planReviewed
                      ? tr("Review the list before anything changes.", "Revoyez la liste avant que quoi que ce soit ne change.")
-                     : tr("\(readyCount.grouped) waiting · \(heldCount.grouped) left as they are.", "\(readyCount.grouped) en attente · \(heldCount.grouped) \(frPlural(heldCount, "laissé", "laissés")) en place."))
+                     : tr("\(readyCount.grouped) waiting · \(heldCount.grouped) left as \(heldCount == 1 ? "it is" : "they are").", "\(readyCount.grouped) en attente · \(heldCount.grouped) \(frPlural(heldCount, "laissé", "laissés")) en place."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if readyCount > 0 {
                     inlinePlan
                 }
                 if !ruleSuggestions.isEmpty {
-                    Text(tr("\(ruleSuggestions.count.grouped) inbox items match a rule you already saved.", "\(ruleSuggestions.count.grouped) \(frPlural(ruleSuggestions.count, "élément de l’Inbox correspond", "éléments de l’Inbox correspondent")) à une règle déjà enregistrée."))
+                    Text(tr("\(ruleSuggestions.count.grouped) inbox \(ruleSuggestions.count == 1 ? "item matches" : "items match") a rule you already saved.", "\(ruleSuggestions.count.grouped) \(frPlural(ruleSuggestions.count, "élément de l’Inbox correspond", "éléments de l’Inbox correspondent")) à une règle déjà enregistrée."))
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }

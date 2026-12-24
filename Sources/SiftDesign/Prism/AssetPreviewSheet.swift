@@ -38,7 +38,6 @@ public struct AssetPreviewOverlay: View {
             isFullscreen: $isFullscreen,
             panelSize: panelSize,
             windowSize: panelSize,
-            mediaAccessRoot: { _ in nil },
             onClose: onClose,
             onRevealInFinder: PreviewActions.revealInFinder,
             onCopyPath: PreviewActions.copyPath

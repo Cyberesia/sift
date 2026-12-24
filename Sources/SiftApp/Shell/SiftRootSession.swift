@@ -87,6 +87,8 @@ public final class SiftRootSession: ObservableObject {
 
     /// Settings open over the window, with a Back button.
     @Published public var showSettings = false
+    /// Asks the Rules page to open on To review. The page clears it.
+    @Published public var opensRulesReview = false
     @Published public var settingsPage: SettingsPage = .general
     /// Lets the demo tour move the setup to a step.
     @Published public var setupStepRequest: Int?
@@ -106,6 +108,8 @@ public final class SiftRootSession: ObservableObject {
     @Published public var showOrganizePlan = false
     @Published public var showCatalogStructureWizard = false
     @Published public var organizePlan: [OrganizePlanItem] = []
+    /// True once the list has been worked out, even when it is empty.
+    @Published public private(set) var organizePlanReviewed = false
     private var suggestStructureAfterDiscovery = false
     /// Scans already announced by a notification.
     private var announcedRuns = 0
@@ -328,7 +332,7 @@ public final class SiftRootSession: ObservableObject {
         showSetup = false
         showSettings = true
         #if os(macOS)
-        NSApp.activate(ignoringOtherApps: true)
+        MainWindow.shared.show()
         #endif
     }
 
@@ -336,7 +340,7 @@ public final class SiftRootSession: ObservableObject {
         showSettings = false
         showSetup = true
         #if os(macOS)
-        NSApp.activate(ignoringOtherApps: true)
+        MainWindow.shared.show()
         #endif
     }
 
@@ -609,11 +613,11 @@ public final class SiftRootSession: ObservableObject {
         return try bookmarkStore.resolve(bookmark)
     }
 
-    public func mediaAccessRoot(for asset: MediaAssetSummary) -> URL? {
-        guard let bookmark = bookmarkStore.folders.first(where: { $0.displayName == asset.sourceLabel }) else {
-            return nil
-        }
-        return try? bookmarkStore.resolve(bookmark)
+    /// Opens the folder a file sits in: one of the sources, or a destination once the file was moved there.
+    public func mediaAccess(for asset: MediaAssetSummary) async -> MediaAccess? {
+        let folders = bookmarkStore.folders.map { SavedFolder(label: $0.displayName, bookmarkData: $0.bookmarkData) }
+            + destinationStore.destinations.map { SavedFolder(label: $0.displayName, bookmarkData: $0.bookmarkData) }
+        return await MediaAccessOpener.shared.open(file: asset.fileURL, sourceLabel: asset.sourceLabel, folders: folders)
     }
 
     public func refreshBrowseSubfolderOptions() {
@@ -788,6 +792,7 @@ public final class SiftRootSession: ObservableObject {
             outsidePaths: filing.outsidePaths,
             rule: activeAssistantRule
         )
+        organizePlanReviewed = true
         notchChrome.planCount = organizePlan.filter { !$0.blocked }.count
         notchChrome.blockedPlanCount = organizePlan.filter(\.blocked).count
         refineOrganizePlanWithJev()
@@ -1137,13 +1142,13 @@ public final class SiftRootSession: ObservableObject {
         #if os(macOS)
         let folder = urls.first(where: \.hasDirectoryPath) ?? urls.first?.deletingLastPathComponent()
         guard let folder else { return }
-        NSApp.activate(ignoringOtherApps: true)
         Task { await beginFolderIntake(url: folder) }
         #endif
     }
 
     private func beginFolderIntake(url: URL, focusOrganize: Bool = true) async {
         #if os(macOS)
+        MainWindow.shared.show()
         pendingFolderURL = url
         pendingIncludeSubfolders = true
         selectedSubfolderPaths = []
@@ -1161,13 +1166,21 @@ public final class SiftRootSession: ObservableObject {
     public func focus(mode: AppMode) {
         appMode = mode
         #if os(macOS)
-        NSApp.activate(ignoringOtherApps: true)
+        MainWindow.shared.show()
         #endif
+    }
+
+    /// Shows the files that wait for a yes, whatever the window was showing.
+    public func openRulesReview() {
+        showSettings = false
+        commandOrbPresented = false
+        opensRulesReview = true
+        focus(mode: .rules)
     }
 
     public func activateIslandStatus() {
         #if os(macOS)
-        NSApp.activate(ignoringOtherApps: true)
+        MainWindow.shared.show()
         #endif
         switch jobCenter.progress.kind {
         case .analyze, .cluster:
@@ -1198,11 +1211,23 @@ public final class SiftRootSession: ObservableObject {
     }
 
     public func focusSearch() {
+        showSettings = false
         commandOrbPresented = true
         #if os(macOS)
-        NSApp.activate(ignoringOtherApps: true)
+        MainWindow.shared.show()
         #endif
     }
+
+    #if os(macOS)
+    /// ⌘K: opens the search, or closes it when it is on screen.
+    func toggleSearch() {
+        if commandOrbPresented, !showSettings, MainWindow.shared.isOpen {
+            commandOrbPresented = false
+        } else {
+            focusSearch()
+        }
+    }
+    #endif
 
     public func noteNotchQuery(_ query: String) {
         if commandQuery != query {

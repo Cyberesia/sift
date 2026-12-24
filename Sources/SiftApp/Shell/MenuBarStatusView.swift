@@ -4,41 +4,51 @@ import SiftDesign
 import SwiftUI
 
 struct MenuBarStatusView: View {
-    @ObservedObject var session: SiftRootSession
+    @ObservedObject private var session: SiftRootSession
+    // Observed here too: with the window closed, the session itself has nothing to announce when a rule keeps a file.
+    @ObservedObject private var folderRules: FolderRuleEngine
+    @ObservedObject private var jobCenter: BackgroundJobCenter
+    @ObservedObject private var indexer: IndexingCoordinator
+
+    init(session: SiftRootSession) {
+        self.session = session
+        _folderRules = ObservedObject(wrappedValue: session.folderRules)
+        _jobCenter = ObservedObject(wrappedValue: session.jobCenter)
+        _indexer = ObservedObject(wrappedValue: session.indexingCoordinator)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Section {
-                Text(session.jobCenter.progress.title)
+                Text(jobCenter.progress.title)
                     .font(.headline)
-                Text(session.jobCenter.progress.subtitle)
+                Text(jobCenter.progress.subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Divider()
             Section {
-                let rulesOn = session.folderRules.enabledCount
+                let rulesOn = folderRules.enabledCount
                 Text(rulesOn == 0 ? tr("All rules paused", "Toutes les règles en pause") : tr("\(rulesOn) active rule(s) · read by \(session.intelligence.status.readerName)", "\(rulesOn) \(frPlural(rulesOn, "règle active", "règles actives")) · lu par \(session.intelligence.status.readerName)"))
                     .font(.caption)
-                if !session.folderRules.pending.isEmpty {
-                    Button(tr("Apply \(session.folderRules.pending.count) to review", session.folderRules.pending.count == 1 ? "Appliquer le fichier à valider" : "Appliquer les \(session.folderRules.pending.count) à valider")) {
-                        session.folderRules.filePending()
+                if !folderRules.pending.isEmpty {
+                    Button(tr("Apply \(folderRules.pending.count) to review", folderRules.pending.count == 1 ? "Appliquer le fichier à valider" : "Appliquer les \(folderRules.pending.count) à valider")) {
+                        folderRules.filePending()
                     }
                     Button(tr("Open To review…", "Ouvrir À valider…")) {
-                        session.appMode = .rules
-                        NSApp.activate(ignoringOtherApps: true)
+                        session.openRulesReview()
                     }
                 }
             }
             Divider()
             Button(tr("Open Sift", "Ouvrir Sift")) {
-                NSApp.activate(ignoringOtherApps: true)
+                MainWindow.shared.show()
             }
-            if session.indexingCoordinator.showsTransportControls {
+            if indexer.showsTransportControls {
                 Button("Pause") { session.pauseIndexing() }
                 Button(tr("Resume", "Reprendre")) { session.resumeIndexing() }
                 Button("Stop") { session.stopIndexing() }
-            } else if session.indexingCoordinator.showsRecoveryControls {
+            } else if indexer.showsRecoveryControls {
                 Button(tr("Continue indexing", "Continuer l’indexation")) { session.continueIndexing() }
                 Button(tr("Reset AI tags", "Effacer les tags IA")) { session.resetAIProcessing() }
                 Button(tr("Clear status", "Effacer le message")) { session.dismissIndexingStatus() }

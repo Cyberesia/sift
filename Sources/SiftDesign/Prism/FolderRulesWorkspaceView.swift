@@ -9,6 +9,8 @@ public struct FolderRulesWorkspaceView: View {
     @ObservedObject var intelligence: IntelligenceCenter
     let folders: [FolderBookmark]
     let destinations: [DestinationBookmark]
+    /// True when the page should show To review. Cleared once it does.
+    @Binding var opensReview: Bool
     let onAddWatchedFolder: () async -> String?
     let onAddDestination: () async -> String?
     let onOpenSettings: () -> Void
@@ -18,6 +20,7 @@ public struct FolderRulesWorkspaceView: View {
     @State private var describeText = ""
     @State private var showDescribe = false
     @State private var isDrafting = false
+    @State private var confirm: SiftConfirm?
 
     enum Selection: Hashable {
         case rule(String)
@@ -30,6 +33,7 @@ public struct FolderRulesWorkspaceView: View {
         intelligence: IntelligenceCenter,
         folders: [FolderBookmark],
         destinations: [DestinationBookmark],
+        opensReview: Binding<Bool>,
         onAddWatchedFolder: @escaping () async -> String?,
         onAddDestination: @escaping () async -> String?,
         onOpenSettings: @escaping () -> Void,
@@ -39,6 +43,7 @@ public struct FolderRulesWorkspaceView: View {
         self.intelligence = intelligence
         self.folders = folders
         self.destinations = destinations
+        _opensReview = opensReview
         self.onAddWatchedFolder = onAddWatchedFolder
         self.onAddDestination = onAddDestination
         self.onOpenSettings = onOpenSettings
@@ -64,7 +69,35 @@ public struct FolderRulesWorkspaceView: View {
                 engine.refreshPreview(ruleID: id)
             }
         }
+        .onChange(of: opensReview, initial: true) { _, asked in
+            guard asked else { return }
+            selection = .review
+            opensReview = false
+        }
         .sheet(isPresented: $showDescribe) { describeSheet }
+        .siftConfirming($confirm)
+    }
+
+    /// A deleted rule cannot be brought back, so it waits for a yes.
+    private func askToDelete(_ rule: FolderRule) {
+        var message = [tr("The rule cannot be brought back. Files stay where they are.", "La règle ne pourra pas être récupérée. Les fichiers restent où ils sont.")]
+        let waiting = engine.pending.filter { $0.ruleID == rule.id }.count
+        if waiting > 0 {
+            message.append(tr(waiting == 1 ? "The one waiting for your yes leaves the list." : "The \(waiting) waiting for your yes leave the list.",
+                              waiting == 1 ? "Celui qui attend votre accord quitte la liste." : "Les \(waiting) qui attendent votre accord quittent la liste."))
+        }
+        // Without its rule, a change is undone only while its folders are still open to Sift.
+        if engine.activity.contains(where: { $0.ruleID == rule.id && $0.toPath != nil && !$0.isUndone }) {
+            message.append(tr("Undo in History may stop working for what it already filed.", "Annuler, dans l’historique, peut ne plus marcher pour ce qu’elle a déjà rangé."))
+        }
+        confirm = SiftConfirm(
+            title: tr("Delete “\(rule.name)”?", "Supprimer « \(rule.name) » ?"),
+            message: message.joined(separator: " "),
+            confirmTitle: tr("Delete rule", "Supprimer la règle")
+        ) {
+            engine.delete(ruleID: rule.id)
+            if selection == .rule(rule.id) { selection = engine.rules.first.map { .rule($0.id) } }
+        }
     }
 
     // MARK: - Sidebar
@@ -182,10 +215,7 @@ public struct FolderRulesWorkspaceView: View {
             Button(tr("Move down", "Descendre")) { engine.moveRule(id: rule.id, by: 1) }.disabled(position == engine.rules.count)
             Divider()
             Button(tr("Duplicate", "Dupliquer")) { engine.duplicate(ruleID: rule.id) }
-            Button(tr("Delete", "Supprimer"), role: .destructive) {
-                engine.delete(ruleID: rule.id)
-                if isSelected { selection = engine.rules.first.map { .rule($0.id) } }
-            }
+            Button(tr("Delete", "Supprimer"), role: .destructive) { askToDelete(rule) }
         }
         .prismClickable()
     }
@@ -233,10 +263,7 @@ public struct FolderRulesWorkspaceView: View {
                         onAddWatchedFolder: onAddWatchedFolder,
                         onAddDestination: onAddDestination,
                         onOpenSettings: onOpenSettings,
-                        onDelete: {
-                            engine.delete(ruleID: id)
-                            selection = engine.rules.first.map { .rule($0.id) }
-                        }
+                        onDelete: { askToDelete(rule) }
                     )
                     .id(id)
                     .padding(28)
@@ -919,7 +946,7 @@ struct RuleEditorView: View {
             .help(tr("Look again", "Regarder à nouveau"))
             .prismClickable()
         if preview.fitCount > 0, rule.hasAction {
-            Button(tr("File these \(preview.fitCount) now", preview.fitCount == 1 ? "Ranger ce fichier maintenant" : "Ranger ces \(preview.fitCount) maintenant")) { engine.fileFittingRows(ruleID: rule.id) }
+            Button(tr(preview.fitCount == 1 ? "File this one now" : "File these \(preview.fitCount) now", preview.fitCount == 1 ? "Ranger ce fichier maintenant" : "Ranger ces \(preview.fitCount) maintenant")) { engine.fileFittingRows(ruleID: rule.id) }
                 .buttonStyle(.bordered)
                 .prismClickable()
         }

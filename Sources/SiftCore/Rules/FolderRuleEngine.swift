@@ -244,7 +244,7 @@ public final class FolderRuleEngine: ObservableObject {
             watchedFolderID: (folders.first { $0.displayName == named } ?? folders.first)?.id,
             destinationID: destinationStore.activeDestination?.id
         )
-        rule.name = String(description.prefix(40))
+        if let name = Self.ruleName(from: description) { rule.name = name }
         let judge = intelligence.currentJudge()
         guard let data = try? await judge.draftRule(
             description: description,
@@ -270,6 +270,22 @@ public final class FolderRuleEngine: ObservableObject {
         }
         if let subfolder = object["subfolder"] as? String { rule.destinationSubpath = subfolder }
         return rule
+    }
+
+    /// A name for a rule nobody has named: the first sentence of its description. A long one stops after a whole word.
+    static func ruleName(from description: String, limit: Int = 60) -> String? {
+        var name = ""
+        description.enumerateSubstrings(in: description.startIndex..., options: .bySentences) { sentence, _, _, stop in
+            name = (sentence ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            stop = !name.isEmpty
+        }
+        let isLong = name.count > limit
+        if isLong {
+            let start = name.prefix(limit + 1)
+            name = String(start.lastIndex(of: " ").map { start[..<$0] } ?? start.dropLast())
+        }
+        while let last = name.last, " .,;:«“(–—-".contains(last) { name.removeLast() }
+        return name.isEmpty ? nil : name + (isLong ? "…" : "")
     }
 
     /// The saved folder a sentence talks about. Sift shows a folder by its name on disk ("Downloads").

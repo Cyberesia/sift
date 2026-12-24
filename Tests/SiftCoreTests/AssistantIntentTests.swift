@@ -233,6 +233,11 @@ import Testing
     #expect(OrganizeBlocker.transferChoice.step == 2)
 }
 
+@Test func filingButtonSaysOneFileOrMany() {
+    #expect(FileTransferMode.copy.fileTitle(count: 1, folderName: "Archive") == tr("Copy 1 file into Archive", "Copier 1 fichier dans Archive"))
+    #expect(FileTransferMode.move.fileTitle(count: 12, folderName: "") == tr("Move 12 files into the folder", "Déplacer 12 fichiers dans le dossier"))
+}
+
 @Test func jevFanoutDecodesChoiceScoreAndNoul() throws {
     let data = try JSONSerialization.data(withJSONObject: [
         "answers": [

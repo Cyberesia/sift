@@ -225,6 +225,15 @@ private let invoiceRule = FolderRuleTemplate.invoices.make(watchedFolderID: "dow
     #expect(FolderRuleEngine.folderName(in: "Range les vidéos par mois", from: saved) == nil)
 }
 
+@MainActor @Test func describedRulesAreNamedAfterTheirFirstSentence() {
+    #expect(FolderRuleEngine.ruleName(from: "Les contrats PDF des Téléchargements vont dans Contrats.") == "Les contrats PDF des Téléchargements vont dans Contrats")
+    #expect(FolderRuleEngine.ruleName(from: "\n  Invoices go to Bills. Name them after the company.") == "Invoices go to Bills")
+    // A long one stops after a whole word.
+    #expect(FolderRuleEngine.ruleName(from: "PDF contracts from Downloads go to Contracts, by year, named after the company and the date.")
+            == "PDF contracts from Downloads go to Contracts, by year, named…")
+    #expect(FolderRuleEngine.ruleName(from: " \n ") == nil)
+}
+
 @MainActor private func makeEngine(in folder: URL, defaults: UserDefaults) throws -> FolderRuleEngine {
     FolderRuleEngine(
         bookmarkStore: BookmarkStore(),

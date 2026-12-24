@@ -7,6 +7,20 @@ Le détail anglais est dans [CHANGELOG.md](./CHANGELOG.md).
 
 ## [Non publié]
 
+### Corrigé
+
+- **La barre de menus rouvre la fenêtre quand elle est fermée.** « Ouvrir Sift », « Ouvrir À valider… », « Réglages… » et ⌘K ne montraient rien. Une fenêtre rangée dans le Dock revient aussi.
+- « Ouvrir À valider… » montre les fichiers qui attendent votre accord. Il montrait la première règle.
+- La barre de menus annonce un fichier à valider dès qu’il arrive.
+- La fenêtre garde sa place et sa taille d’un lancement à l’autre.
+- Après un redémarrage de Sift, survoler un PDF, un texte, un son ou une vidéo dans la Bibliothèque le montre. La fiche affichait une icône, et une vidéo ne se lisait pas non plus dans le lecteur. Un disque réseau qui ne répond plus ne bloque pas Sift.
+- Supprimer une règle demande d’abord une confirmation.
+- Une règle décrite prend sa première phrase pour nom, jusqu’à 60 caractères et sans couper un mot. Elle était coupée à 40.
+- Dans le lecteur, l’étiquette « Document » ne couvre plus la première ligne d’un texte.
+- Avant la revue, Organiser dit « Revoyez d’abord la liste ». Il disait qu’il n’y avait rien de nouveau à ranger.
+- En anglais, avec un seul fichier, les boutons disent « File this one now » et « Copy 1 file into… ».
+- L’app ne contient plus le nom du compte Mac qui l’a construite.
+
 ## [0.2.1] - 2026-12-24
 
 ### Modifié

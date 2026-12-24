@@ -4,24 +4,27 @@ import SwiftUI
 public struct AssetDetailView: View {
     let asset: MediaAssetSummary
     let related: [MediaAssetSummary]
+    let isReadable: Bool
     let onOpenRelated: (MediaAssetSummary) -> Void
     let onPersonLabelCommit: (String) -> Void
 
     public init(
         asset: MediaAssetSummary,
         related: [MediaAssetSummary],
+        isReadable: Bool = true,
         onOpenRelated: @escaping (MediaAssetSummary) -> Void = { _ in },
         onPersonLabelCommit: @escaping (String) -> Void = { _ in }
     ) {
         self.asset = asset
         self.related = related
+        self.isReadable = isReadable
         self.onOpenRelated = onOpenRelated
         self.onPersonLabelCommit = onPersonLabelCommit
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            GalleryInlinePreview(asset: asset)
+            GalleryInlinePreview(asset: asset, isReadable: isReadable)
             Text(asset.fileName)
                 .font(.headline)
                 .textSelection(.enabled)

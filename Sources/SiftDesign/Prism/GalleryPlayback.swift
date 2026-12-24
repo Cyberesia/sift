@@ -259,10 +259,13 @@ public final class OnScreenPreviewView: QLPreviewView {
 public struct GalleryInlinePreview: View {
     let asset: MediaAssetSummary
     var expanded: Bool = false
+    /// False until the file's folder is open. The player or the page is built only then.
+    var isReadable: Bool = true
 
-    public init(asset: MediaAssetSummary, expanded: Bool = false) {
+    public init(asset: MediaAssetSummary, expanded: Bool = false, isReadable: Bool = true) {
         self.asset = asset
         self.expanded = expanded
+        self.isReadable = isReadable
     }
 
     public var body: some View {
@@ -298,11 +301,13 @@ public struct GalleryInlinePreview: View {
             VStack {
                 Spacer()
                 #if os(macOS)
-                PrismAudioPlayer(url: asset.fileURL, showsTitle: true, title: asset.fileName)
-                    .environment(\.colorScheme, .dark) // Its panel is dark in light mode too.
-                    .padding(12)
-                    .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .padding(10)
+                if isReadable {
+                    PrismAudioPlayer(url: asset.fileURL, showsTitle: true, title: asset.fileName)
+                        .environment(\.colorScheme, .dark) // Its panel is dark in light mode too.
+                        .padding(12)
+                        .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .padding(10)
+                }
                 #else
                 Text(asset.fileName)
                     .font(.headline)
@@ -312,18 +317,28 @@ public struct GalleryInlinePreview: View {
         }
     }
 
+    @ViewBuilder
     private var videoBody: some View {
         #if os(macOS)
-        PrismVideoPlayer(url: asset.fileURL, isPlaying: .constant(false), managesPlayback: false)
+        if isReadable {
+            PrismVideoPlayer(url: asset.fileURL, isPlaying: .constant(false), managesPlayback: false)
+        } else {
+            Color.black.opacity(0.25)
+        }
         #else
         MediaMark(asset: asset, showsName: true)
         #endif
     }
 
+    @ViewBuilder
     private var documentBody: some View {
         #if os(macOS)
-        QuickLookPreview(url: asset.fileURL)
-            .background(Color.white.opacity(0.04))
+        if isReadable {
+            QuickLookPreview(url: asset.fileURL)
+                .background(Color.white.opacity(0.04))
+        } else {
+            Color.white.opacity(0.04)
+        }
         #else
         MediaMark(asset: asset, showsName: true)
         #endif
@@ -332,7 +347,7 @@ public struct GalleryInlinePreview: View {
     private var imageBody: some View {
         ThumbnailImageView(
             path: asset.thumbnailPath,
-            fallbackURL: asset.fileURL,
+            fallbackURL: isReadable ? asset.fileURL : nil,
             contentMode: .fit,
             allowOriginalFallback: true
         )

@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The menu bar opens the window again when it is closed.** “Open Sift”, “Open To review…”, “Settings…” and ⌘K showed nothing. A window put away in the Dock comes back too.
+- “Open To review…” shows the files that wait for your yes. It showed the first rule.
+- The menu bar lists a file that waits for your yes as soon as it arrives.
+- The window keeps its place and size from one launch to the next.
+- After Sift restarts, pointing at a PDF, a text, a sound or a video in the Library shows it. The card showed an icon, and a video did not play in the viewer either. A network disk that no longer answers does not freeze Sift.
+- Deleting a rule asks for a confirmation first.
+- A rule you describe takes its first sentence as its name, up to 60 characters and never in the middle of a word. It was cut at 40.
+- In the viewer, the “Document” label no longer covers the first line of a text.
+- Before the review, Organize says “Review the list first”. It said there was nothing new to file.
+- With a single file, the buttons say “File this one now” and “Copy 1 file into…”.
+- The app no longer contains the name of the Mac account that built it.
+
 ## [0.2.1] - 2026-12-24
 
 ### Changed

@@ -11,7 +11,7 @@ public struct AssetPreviewCarousel: View {
     @Binding var isFullscreen: Bool
     let panelSize: CGSize
     let windowSize: CGSize
-    let mediaAccessRoot: (MediaAssetSummary) -> URL?
+    let mediaAccess: (MediaAssetSummary) async -> MediaAccess?
     let onClose: () -> Void
     let onRevealInFinder: (URL) -> Void
     let onCopyPath: (String) -> Void
@@ -25,9 +25,8 @@ public struct AssetPreviewCarousel: View {
     @State private var imagePixelSize: CGSize?
     @State private var isLoadingHighRes = false
     @State private var showInspector = true
-    @State private var loadToken = UUID()
     @State private var videoPlaying = true
-    @State private var scopedAccessURL: URL?
+    @State private var opened: OpenedMedia?
     @State private var stripPosition = ScrollPosition(idType: Int.self)
     @State private var stripProbe = StripScrollProbe()
     /// The asset whose image is currently in `displayImage`, so a later load for it only sharpens it.
@@ -42,7 +41,7 @@ public struct AssetPreviewCarousel: View {
         isFullscreen: Binding<Bool>,
         panelSize: CGSize,
         windowSize: CGSize,
-        mediaAccessRoot: @escaping (MediaAssetSummary) -> URL? = { _ in nil },
+        mediaAccess: @escaping (MediaAssetSummary) async -> MediaAccess? = { _ in nil },
         onClose: @escaping () -> Void,
         onRevealInFinder: @escaping (URL) -> Void,
         onCopyPath: @escaping (String) -> Void,
@@ -57,7 +56,7 @@ public struct AssetPreviewCarousel: View {
         _isFullscreen = isFullscreen
         self.panelSize = panelSize
         self.windowSize = windowSize
-        self.mediaAccessRoot = mediaAccessRoot
+        self.mediaAccess = mediaAccess
         self.onClose = onClose
         self.onRevealInFinder = onRevealInFinder
         self.onCopyPath = onCopyPath
@@ -71,6 +70,11 @@ public struct AssetPreviewCarousel: View {
     private var currentAsset: MediaAssetSummary? {
         guard selectionIndex >= 0, selectionIndex < assets.count else { return nil }
         return assets[selectionIndex]
+    }
+
+    /// True once the current file's folder is open. A player or a page built before that stays empty.
+    private var isReadable: Bool {
+        opened != nil && opened?.fileURL == currentAsset?.fileURL
     }
 
     private var effectiveSize: CGSize {
@@ -106,15 +110,11 @@ public struct AssetPreviewCarousel: View {
         .ignoresSafeArea()
         .onAppear {
             clampSelection()
-            beginMediaAccess()
-            scheduleLoad()
+            if let currentAsset { applyCachedImage(for: currentAsset) }
         }
-        .onChange(of: selectionIndex) { _, _ in
-            beginMediaAccess()
-            scheduleLoad()
-        }
+        .task(id: currentAsset?.fileURL) { await loadCurrentAsset() }
         .onChange(of: assets.count) { _, _ in clampSelection() }
-        .onDisappear { endMediaAccess() }
+        .onDisappear { opened = nil }
         .onExitCommand(perform: onClose)
         #if os(macOS)
         .background {
@@ -264,12 +264,14 @@ public struct AssetPreviewCarousel: View {
 
             #if os(macOS)
             if let asset = currentAsset, asset.kind == .video {
-                PrismVideoPlayer(url: asset.fileURL, isPlaying: $videoPlaying)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .padding(6)
-                    .id(asset.id)
+                if isReadable {
+                    PrismVideoPlayer(url: asset.fileURL, isPlaying: $videoPlaying)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .padding(6)
+                        .id(asset.id)
+                }
             } else if let asset = currentAsset, asset.kind == .audio || asset.kind == .document {
-                GalleryInlinePreview(asset: asset, expanded: true)
+                GalleryInlinePreview(asset: asset, expanded: true, isReadable: isReadable)
                     .padding(6)
                     .id(asset.id)
             } else if let displayImage {
@@ -289,7 +291,7 @@ public struct AssetPreviewCarousel: View {
             ProgressView()
             #endif
 
-            if isLoadingHighRes, currentAsset?.kind != .video {
+            if isLoadingHighRes {
                 VStack {
                     Spacer()
                     HStack {
@@ -328,9 +330,10 @@ public struct AssetPreviewCarousel: View {
         #endif
     }
 
+    /// Not over a document: its text starts in the corner where the pill sits.
     private var metadataPill: some View {
         Group {
-            if let asset = currentAsset {
+            if let asset = currentAsset, asset.kind != .document {
                 let kind = asset.kind.displayName
                 Text(imagePixelSize.map { "\(Int($0.width))×\(Int($0.height)) · \(kind)" } ?? kind)
                     .font(.caption.weight(.semibold).monospacedDigit())
@@ -663,90 +666,72 @@ public struct AssetPreviewCarousel: View {
         selectionIndex = min(max(selectionIndex, 0), assets.count - 1)
     }
 
-    private func beginMediaAccess() {
-        endMediaAccess()
-        guard let asset = currentAsset, let root = mediaAccessRoot(asset) else { return }
-        if root.startAccessingSecurityScopedResource() {
-            scopedAccessURL = root
-        }
-    }
-
-    private func endMediaAccess() {
-        if let scopedAccessURL {
-            scopedAccessURL.stopAccessingSecurityScopedResource()
-            self.scopedAccessURL = nil
-        }
-    }
-
-    private func scheduleLoad() {
-        let token = UUID()
-        loadToken = token
+    /// Shows what is in memory at once, opens the file's folder, then reads the file.
+    private func loadCurrentAsset() async {
         guard let asset = currentAsset else {
             displayImage = nil
             imagePixelSize = nil
             isLoadingHighRes = false
             return
         }
-
         if asset.kind == .video {
             displayImage = nil
             displayedAssetID = nil
-            isLoadingHighRes = false
             videoPlaying = true
-            let url = asset.fileURL
-            Task { @MainActor in
-                let size = await Task.detached(priority: .utility) {
-                    SafeImageLoader.pixelSize(at: url)
-                }.value
-                if loadToken == token {
-                    imagePixelSize = size
-                }
-            }
-            return
         }
+        let isCached = applyCachedImage(for: asset)
+        if displayImage == nil, asset.kind != .video {
+            let instant = await PreviewImageCache.shared.instantThumbnail(for: asset)
+            guard !Task.isCancelled else { return }
+            if let instant { displayImage = instant }
+        }
+        isLoadingHighRes = !isCached
+
+        let access = await mediaAccess(asset)
+        guard !Task.isCancelled else { return }
+        opened = OpenedMedia(fileURL: asset.fileURL, access: access)
 
         let url = asset.fileURL
-        let neighbors = neighborAssets(around: selectionIndex)
-        if applyCachedImage(for: asset) {
+        if asset.kind == .video {
             isLoadingHighRes = false
-            prefetchNeighbors(neighbors)
+            let size = await Task.detached(priority: .utility) { SafeImageLoader.pixelSize(at: url) }.value
+            if !Task.isCancelled { imagePixelSize = size }
             return
         }
-        Task { @MainActor in
-            if displayImage == nil {
-                let instant = await PreviewImageCache.shared.instantThumbnail(for: asset)
-                guard loadToken == token else { return }
-                if let instant { displayImage = instant }
-            }
-            isLoadingHighRes = true
-
+        if !isCached {
             async let dimensions = Task.detached(priority: .utility) {
                 SafeImageLoader.pixelSize(at: url)
             }.value
             async let preview = PreviewImageCache.shared.image(for: asset, maxPixelSize: previewMaxPixelSize)
 
-            if let size = await dimensions, loadToken == token {
+            if let size = await dimensions, !Task.isCancelled {
                 imagePixelSize = size
             }
             let result = await preview
-            guard loadToken == token else { return }
+            guard !Task.isCancelled else { return }
             if let image = result.image {
                 displayImage = image
                 if let size = result.pixelSize { imagePixelSize = size }
             }
             isLoadingHighRes = false
-            prefetchNeighbors(neighbors)
         }
+        prefetchNeighbors(neighborAssets(around: selectionIndex))
     }
 
-    /// Neighbours load after the current photo, so they never delay it.
+    /// Neighbours load after the current photo, so they never delay it. Each one may sit in another folder.
     private func prefetchNeighbors(_ neighbors: [MediaAssetSummary]) {
         let size = previewMaxPixelSize
         Task {
             #if os(macOS)
             await ThumbnailImageLoader.shared.prefetch(paths: neighbors.compactMap(\.thumbnailPath))
             #endif
-            await PreviewImageCache.shared.prefetch(neighbors, maxPixelSize: size)
+            for neighbor in neighbors {
+                Task {
+                    let access = await mediaAccess(neighbor)
+                    _ = await PreviewImageCache.shared.image(for: neighbor, maxPixelSize: size)
+                    withExtendedLifetime(access) {}
+                }
+            }
         }
     }
 

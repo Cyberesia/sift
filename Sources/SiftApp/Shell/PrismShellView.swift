@@ -115,7 +115,7 @@ public struct PrismShellView: View {
                         isFullscreen: $session.previewIsFullscreen,
                         panelSize: session.previewPanelSize,
                         windowSize: windowGeo.size,
-                        mediaAccessRoot: session.mediaAccessRoot(for:),
+                        mediaAccess: session.mediaAccess(for:),
                         onClose: session.closePreview,
                         onRevealInFinder: PreviewActions.revealInFinder,
                         onCopyPath: PreviewActions.copyPath,
@@ -173,9 +173,6 @@ public struct PrismShellView: View {
         }
         .onChange(of: indexer.phase) { _, phase in
             jobCenter.sync(from: phase)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .siftToggleCommandOrb)) { _ in
-            session.commandOrbPresented.toggle()
         }
         .onReceive(NotificationCenter.default.publisher(for: .siftAssetSelected)) { note in
             guard let id = note.object as? String,
@@ -384,6 +381,7 @@ public struct PrismShellView: View {
             intelligence: session.intelligence,
             folders: session.bookmarkStore.folders,
             destinations: destinationStore.destinations,
+            opensReview: $session.opensRulesReview,
             onAddWatchedFolder: { await session.addWatchedFolderForRule() },
             onAddDestination: { await session.addDestinationForRule() },
             onOpenSettings: { session.openSettings(.reading) },
@@ -417,14 +415,9 @@ public struct PrismShellView: View {
 
     private var organizeConfirmLabel: String {
         let ready = session.organizePlan.filter { !$0.blocked }.count
-        let name = session.activeDestinationName.isEmpty ? tr("the folder", "le dossier") : session.activeDestinationName
         if let blocker = session.organizeBlocker { return blocker.instruction }
         guard ready > 0 else { return tr("Nothing new to file", "Rien de nouveau à ranger") }
-        switch session.fileTransferMode {
-        case .move: return tr("Move \(ready.grouped) files into \(name)", "Déplacer \(ready.grouped) \(frPlural(ready, "fichier", "fichiers")) dans \(name)")
-        case .copy: return tr("Copy \(ready.grouped) files into \(name)", "Copier \(ready.grouped) \(frPlural(ready, "fichier", "fichiers")) dans \(name)")
-        case .copyThenConfirmDelete: return tr("Copy \(ready.grouped) files into \(name), then ask", "Copier \(ready.grouped) \(frPlural(ready, "fichier", "fichiers")) dans \(name), puis demander")
-        }
+        return session.fileTransferMode.fileTitle(count: ready, folderName: session.activeDestinationName)
     }
 
     private var organizeMode: some View {
@@ -449,6 +442,7 @@ public struct PrismShellView: View {
             onMoveToGather: { Task { await session.moveSelectedAssets(to: .gather) } },
             onStartDiscover: session.startDiscoverOnly,
             planItems: session.organizePlan,
+            planReviewed: session.organizePlanReviewed,
             onPreviewPlan: session.reviewOrganizePlan,
             onApproveSafe: { Task { await session.approveSafeOrganization() } },
             destinationPath: session.activeDestinationPath,
@@ -568,10 +562,12 @@ public struct PrismShellView: View {
             let isHoverCard = hovered != nil
             let leading = isHoverCard && cardOnLeading
             let inGarden = session.libraryViewMode == .orbit
-            ViewThatFits(in: .vertical) {
-                detailCard(cardAsset)
-                ScrollView(showsIndicators: false) {
-                    detailCard(cardAsset)
+            MediaAccessReader(asset: cardAsset, mediaAccess: session.mediaAccess(for:)) { isReadable in
+                ViewThatFits(in: .vertical) {
+                    detailCard(cardAsset, isReadable: isReadable)
+                    ScrollView(showsIndicators: false) {
+                        detailCard(cardAsset, isReadable: isReadable)
+                    }
                 }
             }
             .frame(width: 300)
@@ -630,10 +626,11 @@ public struct PrismShellView: View {
         }
     }
 
-    private func detailCard(_ cardAsset: MediaAssetSummary) -> some View {
+    private func detailCard(_ cardAsset: MediaAssetSummary, isReadable: Bool) -> some View {
         AssetDetailView(
             asset: cardAsset,
             related: cardAsset.id == session.selectedAsset?.id ? session.relatedAssets : [],
+            isReadable: isReadable,
             onOpenRelated: session.openPreview,
             onPersonLabelCommit: { name in
                 session.setPersonLabel(assetID: cardAsset.id, name: name)
@@ -737,8 +734,4 @@ public struct PrismShellView: View {
 private final class LibraryPointerProbe {
     var x: CGFloat = 0
     var width: CGFloat = 1
-}
-
-extension Notification.Name {
-    static let siftToggleCommandOrb = Notification.Name("sift.toggleCommandOrb")
 }

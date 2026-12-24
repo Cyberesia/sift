@@ -47,6 +47,17 @@ public enum FileTransferMode: String, CaseIterable, Identifiable, Sendable, Coda
         case .copyThenConfirmDelete: tr("A copy is made first. Sift asks before removing the originals.", "Une copie est faite d’abord. Sift demande avant de retirer les originaux.")
         }
     }
+
+    /// The button that files the reviewed list: "Copy 12 files into Archive".
+    public func fileTitle(count: Int, folderName: String) -> String {
+        let folder = folderName.isEmpty ? tr("the folder", "le dossier") : folderName
+        let files = count.grouped + " " + tr(count == 1 ? "file" : "files", frPlural(count, "fichier", "fichiers"))
+        switch self {
+        case .move: return tr("Move \(files) into \(folder)", "Déplacer \(files) dans \(folder)")
+        case .copy: return tr("Copy \(files) into \(folder)", "Copier \(files) dans \(folder)")
+        case .copyThenConfirmDelete: return tr("Copy \(files) into \(folder), then ask", "Copier \(files) dans \(folder), puis demander")
+        }
+    }
 }
 
 public enum StagingBucket: String, CaseIterable, Sendable, Codable {

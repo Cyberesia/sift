@@ -11,13 +11,17 @@ import AppKit
 struct SiftApplication: App {
     @NSApplicationDelegateAdaptor(SiftAppDelegate.self) private var appDelegate
     @StateObject private var session = SiftRootSession()
+    @ObservedObject private var mainWindow = MainWindow.shared
+    @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: MainWindow.sceneID) {
             PrismShellView(session: session)
                 .prismAppearance()
+                .background(MainWindowMarker())
         }
         .defaultSize(width: 1200, height: 780)
+        .onChange(of: mainWindow.requests) { openWindow(id: MainWindow.sceneID) }
         .commands {
             CommandGroup(replacing: .appSettings) {
                 Button(tr("Settings…", "Réglages…")) { session.openSettings() }
@@ -41,7 +45,7 @@ struct SiftApplication: App {
                 Divider()
 
                 Button(tr("Command Orb", "Rechercher…")) {
-                    NotificationCenter.default.post(name: .siftToggleCommandOrb, object: nil)
+                    session.toggleSearch()
                 }
                 .keyboardShortcut("k", modifiers: .command)
             }

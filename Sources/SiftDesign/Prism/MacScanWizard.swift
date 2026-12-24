@@ -155,7 +155,7 @@ public struct OrganizePlanSheet: View {
                 .foregroundStyle(.secondary)
             let safe = items.filter { !$0.blocked }
             let held = items.filter(\.blocked)
-            Text(tr("\(safe.count.grouped) waiting · \(held.count.grouped) left as they are", "\(safe.count.grouped) en attente · \(held.count.grouped) \(frPlural(held.count, "laissé", "laissés")) en place"))
+            Text(tr("\(safe.count.grouped) waiting · \(held.count.grouped) left as \(held.count == 1 ? "it is" : "they are")", "\(safe.count.grouped) en attente · \(held.count.grouped) \(frPlural(held.count, "laissé", "laissés")) en place"))
                 .font(.caption.monospacedDigit())
             List(items.prefix(40)) { item in
                 VStack(alignment: .leading, spacing: 2) {

@@ -96,16 +96,6 @@ public actor PreviewImageCache {
         #endif
     }
 
-    public func prefetch(_ assets: [MediaAssetSummary], maxPixelSize: Int = 1920) {
-        for asset in assets {
-            let key = cacheKey(assetID: asset.id, maxPixelSize: maxPixelSize)
-            guard storage[key] == nil else { continue }
-            Task { [asset] in
-                _ = await self.image(for: asset, maxPixelSize: maxPixelSize)
-            }
-        }
-    }
-
     public func clear() {
         #if os(macOS)
         mirror.removeAllObjects()
