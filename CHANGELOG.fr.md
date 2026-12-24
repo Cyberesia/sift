@@ -12,6 +12,10 @@ Le détail anglais est dans [CHANGELOG.md](./CHANGELOG.md).
 - La bibliothèque parle aussi français : barre latérale, barre d’outils, filtres, jardin, recherche et barre de scan. Les dates des phrases françaises sont en français.
 - Une recherche avec un seul résultat dit « 1 résultat ».
 
+### Corrigé
+
+- Règles dans une fenêtre étroite : À valider et Historique montrent le nouveau nom en entier au lieu de le couper, et la page d’une règle ne dépasse plus du bord en français.
+
 ## [0.2.0] - 2026-11-25
 
 ### Ajouté

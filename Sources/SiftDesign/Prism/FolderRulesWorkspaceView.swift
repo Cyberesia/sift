@@ -315,13 +315,12 @@ public struct FolderRulesWorkspaceView: View {
                     ForEach(engine.pending) { item in
                         HStack(spacing: 12) {
                             Image(systemName: "doc").foregroundStyle(PrismTheme.textSecondary)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.fileName).lineLimit(1)
-                                Text(item.ruleName).font(.caption).foregroundStyle(PrismTheme.textTertiary)
+                            PlannedFile(plan: item.plan, fileWidth: 220) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.fileName).lineLimit(1)
+                                    Text(item.ruleName).font(.caption).foregroundStyle(PrismTheme.textTertiary)
+                                }
                             }
-                            .frame(width: 220, alignment: .leading)
-                            PlanSummary(plan: item.plan)
-                            Spacer()
                             Button(tr("Apply", "Appliquer")) { engine.filePending([item.id]) }
                                 .buttonStyle(.bordered)
                                 .prismClickable()
@@ -361,13 +360,7 @@ public struct FolderRulesWorkspaceView: View {
                         Image(systemName: entry.isUndone ? "arrow.uturn.backward.circle" : "checkmark.circle.fill")
                             .foregroundStyle(entry.isUndone ? PrismTheme.textTertiary : Color.green)
                         VStack(alignment: .leading, spacing: 3) {
-                            HStack(spacing: 6) {
-                                Text(entry.fileName).lineLimit(1).foregroundStyle(PrismTheme.textSecondary)
-                                if let newName = entry.newName, newName != entry.fileName {
-                                    Image(systemName: "arrow.right").font(.caption).foregroundStyle(PrismTheme.textTertiary)
-                                    Text(newName).fontWeight(.semibold).lineLimit(1)
-                                }
-                            }
+                            historyNames(entry)
                             Text(historyCaption(entry)).font(.caption).foregroundStyle(PrismTheme.textTertiary)
                         }
                         Spacer()
@@ -386,6 +379,25 @@ public struct FolderRulesWorkspaceView: View {
                 }
             }
             errorLine
+        }
+    }
+
+    /// Old name → new name, on two lines when they do not fit on one.
+    @ViewBuilder
+    private func historyNames(_ entry: RuleActivity) -> some View {
+        let old = Text(entry.fileName).lineLimit(1).truncationMode(.middle).foregroundStyle(PrismTheme.textSecondary)
+        if let newName = entry.newName, newName != entry.fileName {
+            let arrow = Image(systemName: "arrow.right").font(.caption).foregroundStyle(PrismTheme.textTertiary)
+            let new = Text(newName).fontWeight(.semibold).truncationMode(.middle)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { old; arrow; new.lineLimit(1) }
+                VStack(alignment: .leading, spacing: 2) {
+                    old
+                    HStack(alignment: .firstTextBaseline, spacing: 6) { arrow; new.lineLimit(2) }
+                }
+            }
+        } else {
+            old
         }
     }
 
@@ -772,18 +784,26 @@ struct RuleEditorView: View {
     }
 
     private var modeRow: some View {
-        HStack(spacing: 10) {
-            Text(tr("New matching files:", "Nouveaux fichiers retenus :"))
-                .foregroundStyle(PrismTheme.textSecondary)
-                .fixedSize()
-            Picker("", selection: Binding(get: { rule.mode }, set: { value in update { $0.mode = value } })) {
-                ForEach(FolderRule.RunMode.allCases, id: \.self) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .frame(maxWidth: 360)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { modeLabel; modePicker }
+            VStack(alignment: .leading, spacing: 6) { modeLabel; modePicker }
         }
         .font(.subheadline)
+    }
+
+    private var modeLabel: some View {
+        Text(tr("New matching files:", "Nouveaux fichiers retenus :"))
+            .foregroundStyle(PrismTheme.textSecondary)
+            .fixedSize()
+    }
+
+    private var modePicker: some View {
+        Picker("", selection: Binding(get: { rule.mode }, set: { value in update { $0.mode = value } })) {
+            ForEach(FolderRule.RunMode.allCases, id: \.self) { Text($0.label).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .frame(maxWidth: 360)
     }
 
     // MARK: Editors
@@ -937,14 +957,18 @@ struct RuleEditorView: View {
             Image(systemName: icon(for: item))
                 .foregroundStyle(PrismTheme.textSecondary)
                 .frame(width: 18)
-            Text(item.name)
+            let name = Text(item.name)
                 .lineLimit(1)
                 .truncationMode(.middle)
-                .frame(width: 250, alignment: .leading)
                 .foregroundStyle(item.fits ? PrismTheme.textPrimary : PrismTheme.textTertiary)
+            if case .fits(let plan) = item.status {
+                PlannedFile(plan: plan, fileWidth: 250) { name }
+            } else {
+                name.frame(width: 250, alignment: .leading)
+            }
             switch item.status {
-            case .fits(let plan):
-                PlanSummary(plan: plan)
+            case .fits:
+                EmptyView()
             case .doesNotFit(let reason):
                 Text(reason).foregroundStyle(PrismTheme.textTertiary).lineLimit(1)
             case .waitingToRead:
@@ -981,23 +1005,62 @@ struct RuleEditorView: View {
     }
 }
 
-/// Where a file will end up: the folder path in small type, the new name in bold.
-struct PlanSummary: View {
+/// A file and what would happen to it: side by side when the row is wide enough, one above the
+/// other when it is not, so the new name can always be read before saying yes.
+private struct PlannedFile<File: View>: View {
     let plan: RulePlan
+    let fileWidth: CGFloat
+    @ViewBuilder let file: File
 
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "arrow.turn.down.right").font(.caption).foregroundStyle(PrismTheme.accent)
-            Text(plan.destinationLabel.replacingOccurrences(of: " › ", with: "/") + "/")
-                .font(.system(.caption, design: .monospaced))
-                .foregroundStyle(PrismTheme.textTertiary)
-                .lineLimit(1)
-                .truncationMode(.head)
-            Text(plan.newName)
-                .font(.callout.weight(.semibold))
-                .lineLimit(1)
-                .truncationMode(.middle)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                file.frame(width: fileWidth, alignment: .leading)
+                PlanSummary(plan: plan)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                file
+                PlanSummary(plan: plan)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                file
+                PlanSummary(plan: plan, stacked: true)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Where a file will end up: the folder path in small type, the new name in bold.
+/// `stacked` puts the name under the path and lets it wrap.
+struct PlanSummary: View {
+    let plan: RulePlan
+    var stacked = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "arrow.turn.down.right").font(.caption).foregroundStyle(PrismTheme.accent)
+            if stacked {
+                VStack(alignment: .leading, spacing: 1) { folder; newName.lineLimit(2) }
+            } else {
+                folder
+                newName.lineLimit(1)
+            }
+        }
+    }
+
+    private var folder: some View {
+        Text(plan.destinationLabel.replacingOccurrences(of: " › ", with: "/") + "/")
+            .font(.system(.caption, design: .monospaced))
+            .foregroundStyle(PrismTheme.textTertiary)
+            .lineLimit(1)
+            .truncationMode(.head)
+    }
+
+    private var newName: some View {
+        Text(plan.newName)
+            .font(.callout.weight(.semibold))
+            .truncationMode(.middle)
     }
 }
 
