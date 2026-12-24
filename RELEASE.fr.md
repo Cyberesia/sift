@@ -27,7 +27,7 @@ Si la copie est dans un dossier synchronisé avec iCloud (Documents, Bureau), co
 DIST_DIR=~/Library/Caches/sift-dist ./Scripts/package-direct.sh
 ```
 
-Le script compile le binaire de release, l’enveloppe dans `Sift.app`, copie `Info.plist`, et écrit `.build/distribution/Sift.dmg`. L’image disque s’appelle `Sift` plus la version de `Info.plist` (`Sift 0.2.1`) et contient l’app plus un raccourci vers Applications. L’identifiant du bundle est `ai.cyclones.sift` par défaut.
+Le script compile le binaire de release dans `/Users/Shared/sift-build` (`SCRATCH_DIR` pour changer), car Swift écrit le chemin du dossier de compilation dans le programme, et un dossier de votre session publierait votre nom d’utilisateur. Il s’arrête si ce chemin est encore dans l’app. Puis il enveloppe le binaire dans `Sift.app`, copie `Info.plist`, et écrit `.build/distribution/Sift.dmg`. L’image disque s’appelle `Sift` plus la version de `Info.plist` (`Sift 0.2.1`) et contient l’app plus un raccourci vers Applications. L’identifiant du bundle est `ai.cyclones.sift` par défaut.
 
 ## Signer (optionnel, en local)
 

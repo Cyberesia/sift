@@ -6,7 +6,10 @@ cd "$ROOT"
 
 PRODUCT="Sift"
 BUNDLE_ID="${BUNDLE_ID:-ai.cyclones.sift}"
-BUILD_DIR="$ROOT/.build/arm64-apple-macosx/release"
+# Bundle.module writes the path of the build folder into the program. A build in the home folder would
+# publish the name of this Mac's user, so the release is built outside it.
+SCRATCH_DIR="${SCRATCH_DIR:-/Users/Shared/sift-build}"
+BUILD_DIR="$SCRATCH_DIR/arm64-apple-macosx/release"
 # Set DIST_DIR outside iCloud Drive when the checkout lives in Documents or Desktop:
 # iCloud keeps adding attributes that codesign refuses. Example: DIST_DIR=~/Library/Caches/sift-dist
 DIST_DIR="${DIST_DIR:-$ROOT/.build/distribution}"
@@ -17,7 +20,7 @@ RESOURCES="$CONTENTS/Resources"
 
 echo "Building $PRODUCT (release)…"
 if [[ "${SKIP_SWIFT_BUILD:-}" != 1 ]]; then
-  swift build -c release --product Sift
+  swift build -c release --product Sift --scratch-path "$SCRATCH_DIR"
 fi
 
 rm -rf "$APP_DIR"
@@ -25,6 +28,8 @@ mkdir -p "$MACOS" "$RESOURCES"
 
 cp "$BUILD_DIR/Sift" "$MACOS/Sift"
 chmod +x "$MACOS/Sift"
+# The debug entries hold the full path of every source file. Function names stay, for crash reports.
+strip -S "$MACOS/Sift"
 
 # The binary loads Sparkle from @loader_path, next to the executable.
 cp -R "$BUILD_DIR/Sparkle.framework" "$MACOS/Sparkle.framework"
@@ -51,6 +56,12 @@ for bundle in "$BUILD_DIR"/*.bundle; do
 done
 
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE_ID" "$CONTENTS/Info.plist" 2>/dev/null || true
+
+if LEAKS="$(LC_ALL=C /usr/bin/grep -rlF "$HOME" "$APP_DIR")"; then
+  echo "Stopped: the path of your home folder is still in the app:" >&2
+  echo "$LEAKS" >&2
+  exit 1
+fi
 
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then
   # A checkout in an iCloud-synced folder (Documents, Desktop) gets Finder and File Provider

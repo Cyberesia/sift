@@ -25,7 +25,7 @@ If the checkout is in an iCloud-synced folder (Documents, Desktop), build outsid
 DIST_DIR=~/Library/Caches/sift-dist ./Scripts/package-direct.sh
 ```
 
-The script builds the release binary, wraps it as `Sift.app`, copies `Info.plist`, and writes `.build/distribution/Sift.dmg`. The disk image is named `Sift` plus the version in `Info.plist` (`Sift 0.2.1`) and contains the app plus a shortcut to Applications. The bundle identifier defaults to `ai.cyclones.sift`.
+The script builds the release binary in `/Users/Shared/sift-build` (set `SCRATCH_DIR` to change it), because Swift writes the path of the build folder into the program and a folder in your home would publish your user name. It stops if that path is still in the app. Then it wraps the binary as `Sift.app`, copies `Info.plist`, and writes `.build/distribution/Sift.dmg`. The disk image is named `Sift` plus the version in `Info.plist` (`Sift 0.2.1`) and contains the app plus a shortcut to Applications. The bundle identifier defaults to `ai.cyclones.sift`.
 
 ## Sign (optional, local)
 
