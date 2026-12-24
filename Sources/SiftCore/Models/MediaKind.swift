@@ -43,6 +43,21 @@ public enum MediaPipeline: String, Codable, Sendable, CaseIterable, Identifiable
         }
     }
 
+    /// The name on screen. `displayName` stays in English: the organizer compares it with a candidate's `pipelineName`.
+    public var title: String {
+        switch self {
+        case .all: tr("All Media", "Tout")
+        case .photography: tr("Photography", "Photographie")
+        case .artifacts: tr("Artifacts", "Captures")
+        case .people: tr("People", "Personnes")
+        case .places: tr("Places", "Lieux")
+        case .trips: tr("Trips", "Voyages")
+        case .videos: tr("Videos", "Vidéos")
+        case .music: tr("Music", "Musique")
+        case .documents: tr("Documents", "Documents")
+        }
+    }
+
     public var systemImage: String {
         switch self {
         case .all: "photo.on.rectangle.angled"

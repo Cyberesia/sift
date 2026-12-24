@@ -26,7 +26,7 @@ swift run Sift
 
 Small, well-bounded work that helps right away:
 
-- **Translate a screen.** Discover, Library, Organize, Review AI and the notch are still English only. Pick one file in `Sources/SiftDesign/Prism/` and follow [Translations](#translations).
+- **Translate a screen.** Discover, Organize, Review AI, the viewer and the notch are still English only. Pick one file in `Sources/SiftDesign/Prism/` and follow [Translations](#translations).
 - **Add a rule template.** `FolderRuleTemplate` in `Sources/SiftCore/Rules/FolderRule.swift`, with a test in `Tests/SiftCoreTests/FolderRuleTests.swift`.
 - **Teach Sift's own reading a document type.** Keyword families live in `SiftJudge.keywords(for:)`; date and amount patterns in `LocalExtraction`. Every pattern needs a test.
 - **Add a skin.** One case and five colours in `PrismSkin` (`Sources/SiftDesign/Prism/PrismAppearance.swift`). Check it in light and dark.

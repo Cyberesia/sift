@@ -15,23 +15,23 @@ enum GardenStage: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .orbit: "Orbit"
-        case .spiral: "Spiral"
-        case .depth: "Depth"
-        case .drift: "Drift"
+        case .orbit: tr("Orbit", "Orbite")
+        case .spiral: tr("Spiral", "Spirale")
+        case .depth: tr("Depth", "Profondeur")
+        case .drift: tr("Drift", "Dérive")
         }
     }
 
     var caption: String {
         switch self {
         case .orbit:
-            "Scroll or drag to turn · photos change after a three-quarter turn · click to inspect"
+            tr("Scroll or drag to turn · photos change after a three-quarter turn · click to inspect", "Défilez ou glissez pour tourner · les photos changent après trois quarts de tour · un clic ouvre")
         case .spiral:
-            "Photos rise and grow through the funnel · drag or scroll to move it · click a photo"
+            tr("Photos rise and grow through the funnel · drag or scroll to move it · click a photo", "Les photos montent et grandissent dans la spirale · glissez ou défilez · un clic ouvre")
         case .depth:
-            "Cards recede in depth · drag, scroll, or the arrows · click the front photo"
+            tr("Cards recede in depth · drag, scroll, or the arrows · click the front photo", "Les cartes s’éloignent · glissez, défilez ou prenez les flèches · un clic ouvre la première")
         case .drift:
-            "Columns drift · move the pointer to tilt the wall · click a photo"
+            tr("Columns drift · move the pointer to tilt the wall · click a photo", "Les colonnes dérivent · le pointeur incline le mur · un clic ouvre")
         }
     }
 }
@@ -639,7 +639,7 @@ struct GardenDepthView: View {
         return VStack {
             Spacer()
             HStack(spacing: 6) {
-                depthArrow("chevron.left", help: "Previous") { nudge(-1) }
+                depthArrow("chevron.left", help: tr("Previous", "Précédente")) { nudge(-1) }
                 HStack(spacing: 6) {
                     ForEach(dots, id: \.self) { dot in
                         let active = compact ? dot == activeIndex(count) : dot == base
@@ -671,7 +671,7 @@ struct GardenDepthView: View {
                     .foregroundStyle(.white.opacity(0.82))
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.25), value: base)
-                depthArrow("chevron.right", help: "Next") { nudge(1) }
+                depthArrow("chevron.right", help: tr("Next", "Suivante")) { nudge(1) }
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 5)
@@ -1257,7 +1257,7 @@ private struct GardenClock: View {
 }
 
 private var gardenEmpty: some View {
-    Text("Nothing in this view yet.")
+    Text(tr("Nothing in this view yet.", "Rien dans cette vue pour l’instant."))
         .font(.subheadline)
         .foregroundStyle(PrismTheme.textSecondary)
 }

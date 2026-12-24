@@ -43,6 +43,7 @@ public enum GalleryDateLabel {
     }
 
     public static func added(_ date: Date) -> String {
-        "Added \(date.formatted(date: .abbreviated, time: .omitted))"
+        let day = date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: SiftLanguage.locale))
+        return tr("Added \(day)", "Ajouté le \(day)")
     }
 }

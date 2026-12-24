@@ -69,7 +69,7 @@ private struct MediaListRow: View {
                 Text(asset.fileName)
                     .font(.subheadline.weight(.medium))
                     .lineLimit(1)
-                Text(asset.pipeline.displayName)
+                Text(asset.pipeline.title)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if !asset.topCategories.isEmpty {

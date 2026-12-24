@@ -34,7 +34,7 @@ public struct LibraryBrowseBar: View {
             sortMenu
             kindMenu
             Spacer()
-            Text("\(filteredCount) shown")
+            Text(tr("\(filteredCount) shown", filteredCount > 1 ? "\(filteredCount) affichés" : "\(filteredCount) affiché"))
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
@@ -52,13 +52,13 @@ public struct LibraryBrowseBar: View {
 
     private var sourceMenu: some View {
         Menu {
-            Button("Entire Mac") {
+            Button(tr("Entire Mac", "Mac entier")) {
                 browseScope = .entireCatalog
             }
-            Button("All folders") {
+            Button(tr("All folders", "Tous les dossiers")) {
                 browseScope = .allSources
             }
-            Button("Inbox (at source)") {
+            Button(tr("Inbox (at source)", "Inbox (à la source)")) {
                 browseScope = .inbox
             }
             if !folderSources.isEmpty {
@@ -147,17 +147,17 @@ public struct LibraryBrowseBar: View {
 
     private var sourceTitle: String {
         switch browseScope {
-        case .allSources: "All folders"
-        case .entireCatalog: "Entire Mac"
+        case .allSources: tr("All folders", "Tous les dossiers")
+        case .entireCatalog: tr("Entire Mac", "Mac entier")
         case .inbox: "Inbox"
         case .source(let id, _):
-            folderSources.first(where: { $0.id == id })?.displayName ?? "Folder"
+            folderSources.first(where: { $0.id == id })?.displayName ?? tr("Folder", "Dossier")
         }
     }
 
     private var subfolderTitle: String {
-        guard case .source(_, let sub) = browseScope else { return "Subfolder" }
+        guard case .source(_, let sub) = browseScope else { return tr("Subfolder", "Sous-dossier") }
         if let sub, !sub.isEmpty { return sub }
-        return "All in source"
+        return tr("All in source", "Tout le dossier")
     }
 }

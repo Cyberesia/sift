@@ -28,12 +28,12 @@ public struct StrataSidebar: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Library")
+                Text(tr("Library", "Bibliothèque"))
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
                     .tracking(1.2)
-                Text("Name faces and review suggestions in Review AI.")
+                Text(tr("Name faces and review suggestions in Review AI.", "Nommez les visages et validez les suggestions dans Revue IA."))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -49,10 +49,10 @@ public struct StrataSidebar: View {
             if !namedPeople.isEmpty {
                 Divider().opacity(0.35)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Named people")
+                    Text(tr("Named people", "Personnes nommées"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
-                    Text("People you have named in Review AI.")
+                    Text(tr("People you have named in Review AI.", "Les personnes que vous avez nommées dans Revue IA."))
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -87,7 +87,7 @@ public struct StrataSidebar: View {
                 Image(systemName: pipeline.systemImage)
                     .font(.system(size: 14, weight: .medium))
                     .frame(width: 22)
-                Text(pipeline.displayName)
+                Text(pipeline.title)
                     .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
                 Spacer()
                 Text("\(counts[pipeline] ?? 0)")

@@ -122,7 +122,7 @@ public struct IndexDock: View {
                     VStack(alignment: .trailing, spacing: 1) {
                         Text("\(assetCount)")
                             .font(.caption.weight(.bold).monospacedDigit())
-                        Text("\(analyzedCount) read")
+                        Text(tr("\(analyzedCount) read", "\(analyzedCount) lus"))
                             .font(.caption2)
                             .foregroundStyle(PrismTheme.textTertiary)
                     }
@@ -142,40 +142,40 @@ public struct IndexDock: View {
                             .frame(width: 28, height: 28)
                     }
                     .buttonStyle(.plain)
-                    .help("Collapse discovery controls")
+                    .help(tr("Collapse discovery controls", "Replier la barre de scan"))
                     .prismClickable()
                 }
             } else if showsTransportControls {
                 HStack(spacing: 8) {
                     transportButton(
-                        isPaused ? "Resume" : "Pause",
+                        isPaused ? tr("Resume", "Reprendre") : tr("Pause", "Pause"),
                         icon: isPaused ? "play.fill" : "pause.fill",
-                        help: isPaused ? "Resume indexing" : "Pause without losing progress",
+                        help: isPaused ? tr("Resume indexing", "Reprendre l’indexation") : tr("Pause without losing progress", "Mettre en pause sans perdre l’avancement"),
                         action: isPaused ? onResume : onPause
                     )
                     transportButton(
-                        "Stop",
+                        tr("Stop", "Stop"),
                         icon: "stop.fill",
-                        help: "Stop here and keep every file already cataloged",
+                        help: tr("Stop here and keep every file already cataloged", "S’arrêter ici et garder tous les fichiers déjà au catalogue"),
                         action: {
                             confirm = SiftConfirm(
-                                title: "Stop indexing?",
-                                message: "Indexing stops here. Files already in the catalog stay.",
-                                confirmTitle: "Stop",
+                                title: tr("Stop indexing?", "Arrêter l’indexation ?"),
+                                message: tr("Indexing stops here. Files already in the catalog stay.", "L’indexation s’arrête ici. Les fichiers déjà au catalogue restent."),
+                                confirmTitle: tr("Stop", "Stop"),
                                 destructive: false,
                                 run: onStop
                             )
                         }
                     )
                     transportButton(
-                        "Cancel",
+                        tr("Cancel", "Annuler"),
                         icon: "xmark",
-                        help: "Cancel this phase. Cataloged files remain available",
+                        help: tr("Cancel this phase. Cataloged files remain available", "Annuler cette phase. Les fichiers au catalogue restent disponibles"),
                         action: {
                             confirm = SiftConfirm(
-                                title: "Cancel this phase?",
-                                message: "This phase stops. Files already cataloged remain available.",
-                                confirmTitle: "Cancel phase",
+                                title: tr("Cancel this phase?", "Annuler cette phase ?"),
+                                message: tr("This phase stops. Files already cataloged remain available.", "Cette phase s’arrête. Les fichiers déjà au catalogue restent disponibles."),
+                                confirmTitle: tr("Cancel phase", "Annuler la phase"),
                                 destructive: false,
                                 run: onCancel
                             )
@@ -278,7 +278,7 @@ public struct IndexDock: View {
             HStack(spacing: 9) {
                 Image(systemName: "sparkle.magnifyingglass")
                     .foregroundStyle(PrismTheme.accent)
-                Text(sourceFolderCount > 0 ? "Find or update media" : "Find media")
+                Text(sourceFolderCount > 0 ? tr("Find or update media", "Trouver ou mettre à jour") : tr("Find media", "Trouver des médias"))
                     .font(.caption.weight(.semibold))
                 Image(systemName: "chevron.up")
                     .font(.caption2.weight(.bold))
@@ -301,34 +301,34 @@ public struct IndexDock: View {
     private var idleActions: some View {
         HStack(spacing: 8) {
             Button(action: onAddSourceFolder) {
-                Label("Find media", systemImage: "sparkle.magnifyingglass")
+                Label(tr("Find media", "Trouver des médias"), systemImage: "sparkle.magnifyingglass")
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 4)
                     .frame(height: 32)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderedProminent)
-            .help("Open discovery: scan this Mac or choose locations")
+            .help(tr("Open discovery: scan this Mac or choose locations", "Ouvrir Découvrir : scanner ce Mac ou choisir des emplacements"))
             .prismClickable()
 
             if sourceFolderCount > 0 {
                 Button {
                     confirm = SiftConfirm(
-                        title: "Update the catalog?",
-                        message: "Sift walks the saved folders again. Files stay where they are.",
-                        confirmTitle: "Update",
+                        title: tr("Update the catalog?", "Mettre le catalogue à jour ?"),
+                        message: tr("Sift walks the saved folders again. Files stay where they are.", "Sift reparcourt les dossiers enregistrés. Les fichiers restent où ils sont."),
+                        confirmTitle: tr("Update", "Mettre à jour"),
                         destructive: false,
                         run: onRescanSources
                     )
                 } label: {
-                    Label("Update", systemImage: "arrow.clockwise")
+                    Label(tr("Update", "Mettre à jour"), systemImage: "arrow.clockwise")
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 4)
                         .frame(height: 32)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderedProminent)
-                .help("Rescan all saved source folders")
+                .help(tr("Rescan all saved source folders", "Rescanner tous les dossiers enregistrés"))
                 .prismClickable()
             }
         }
@@ -367,72 +367,72 @@ public struct IndexDock: View {
     }
 
     private var statusTitle: String {
-        if isPaused { return "Paused" }
+        if isPaused { return tr("Paused", "En pause") }
         switch phase {
         case .idle:
-            return sourceFolderCount > 0 ? "Ready to rescan" : "Ready to add sources"
+            return sourceFolderCount > 0 ? tr("Ready to rescan", "Prêt à rescanner") : tr("Ready to add sources", "Prêt à ajouter des sources")
         case .scanning(let folder, let count):
-            return "Scanning \(folder) · \(count) files"
+            return tr("Scanning \(folder) · \(count) files", "Scan de \(folder) · \(count) fichiers")
         case .thumbnailing(let current, let total, _):
-            return "Previews \(current) / \(total)"
+            return tr("Previews \(current) / \(total)", "Aperçus \(current) / \(total)")
         case .analyzing(let current, let total, _):
-            return "Reading \(current) of \(total)"
+            return tr("Reading \(current) of \(total)", "Lecture de \(current) sur \(total)")
         case .embedding(let current, let total, _):
-            return "Learning content \(current) of \(total)"
-        case .clustering: return "Building collections…"
-        case .paused: return "Indexing paused"
-        case .stopped: return "Stopped · kept library catalog"
-        case .cancelled: return "Cancelled"
-        case .complete: return "Index complete"
-        case .failed: return "Indexing failed"
+            return tr("Learning content \(current) of \(total)", "Contenu \(current) sur \(total)")
+        case .clustering: return tr("Building collections…", "Création des collections…")
+        case .paused: return tr("Indexing paused", "Indexation en pause")
+        case .stopped: return tr("Stopped · kept library catalog", "Arrêté · catalogue gardé")
+        case .cancelled: return tr("Cancelled", "Annulé")
+        case .complete: return tr("Index complete", "Index terminé")
+        case .failed: return tr("Indexing failed", "Échec de l’indexation")
         }
     }
 
     private var stageLabel: String? {
         switch phase {
-        case .thumbnailing: "Step 1 of 3"
-        case .analyzing: "Step 2 of 3"
-        case .embedding: "Step 3 of 3"
-        case .clustering: "Finalizing"
+        case .thumbnailing: tr("Step 1 of 3", "Étape 1 sur 3")
+        case .analyzing: tr("Step 2 of 3", "Étape 2 sur 3")
+        case .embedding: tr("Step 3 of 3", "Étape 3 sur 3")
+        case .clustering: tr("Finalizing", "Finitions")
         default: nil
         }
     }
 
     private var statusSubtitle: String {
-        if isPaused { return "Resume, Stop, or Cancel" }
+        if isPaused { return tr("Resume, Stop, or Cancel", "Reprendre, Stop ou Annuler") }
         switch phase {
         case .idle:
             if sourceFolderCount > 0 {
-                return "Use + to add another source, ↻ to rescan \(sourceFolderCount) folder(s)"
+                return tr("Use + to add another source, ↻ to rescan \(sourceFolderCount) folder(s)", "+ ajoute une source, ↻ rescanne \(sourceFolderCount) dossier(s)")
             }
-            return "Use + to add your first source folder"
-        case .failed(let message): return "\(message) — Continue or Reset AI below"
-        case .paused: return "Resume, Stop, or Cancel"
-        case .stopped: return "Use Continue to resume, Reset AI to clear tags, or Clear to dismiss"
-        case .cancelled: return "Indexing was cancelled — Continue or Reset AI below"
+            return tr("Use + to add your first source folder", "+ ajoute votre premier dossier")
+        case .failed(let message): return tr("\(message) — Continue or Reset AI below", "\(message) — Continuer ou Effacer les tags IA ci-dessous")
+        case .paused: return tr("Resume, Stop, or Cancel", "Reprendre, Stop ou Annuler")
+        case .stopped: return tr("Use Continue to resume, Reset AI to clear tags, or Clear to dismiss", "Continuer reprend, Effacer les tags IA les retire, Effacer ferme ce message")
+        case .cancelled: return tr("Indexing was cancelled — Continue or Reset AI below", "Indexation annulée — Continuer ou Effacer les tags IA ci-dessous")
         case .complete:
             if pendingAnalysisCount > 0 {
-                return "\(pendingAnalysisCount) items still need AI tagging"
+                return tr("\(pendingAnalysisCount) items still need AI tagging", "\(pendingAnalysisCount) éléments restent à étiqueter")
             }
             if inboxCount > 0 {
-                return "\(inboxCount) items still at source — open Inbox in Library"
+                return tr("\(inboxCount) items still at source — open Inbox in Library", "\(inboxCount) éléments encore à la source — ouvrez Inbox dans la bibliothèque")
             }
-            return "All processing finished on-device"
-        case .scanning: return scanDetail.isEmpty ? "Looking through the selected folders…" : scanDetail
+            return tr("All processing finished on-device", "Tout a été traité sur ce Mac")
+        case .scanning: return scanDetail.isEmpty ? tr("Looking through the selected folders…", "Parcours des dossiers choisis…") : scanDetail
         case .thumbnailing(_, _, let name): return name
-        case .analyzing(_, _, let name): return name.isEmpty ? "Scenes, faces, and text stay on this Mac" : name
-        case .embedding(_, _, let name): return name.isEmpty ? "Building the visual search index" : name
-        case .clustering: return "Grouping trips, people, and places"
+        case .analyzing(_, _, let name): return name.isEmpty ? tr("Scenes, faces, and text stay on this Mac", "Scènes, visages et textes restent sur ce Mac") : name
+        case .embedding(_, _, let name): return name.isEmpty ? tr("Building the visual search index", "Création de l’index de recherche visuelle") : name
+        case .clustering: return tr("Grouping trips, people, and places", "Regroupement des voyages, personnes et lieux")
         }
     }
 
     private var recoveryPhaseLabel: String {
         switch phase {
-        case .stopped: return "Stopped"
-        case .cancelled: return "Cancelled"
-        case .failed: return "Failed"
-        case .complete: return "Incomplete AI"
-        default: return "Indexing"
+        case .stopped: return tr("Stopped", "Arrêté")
+        case .cancelled: return tr("Cancelled", "Annulé")
+        case .failed: return tr("Failed", "Échec")
+        case .complete: return tr("Incomplete AI", "IA incomplète")
+        default: return tr("Indexing", "Indexation")
         }
     }
 

@@ -1,3 +1,4 @@
+import SiftCore
 import SwiftUI
 
 public struct IndexingRecoveryBar: View {
@@ -30,19 +31,19 @@ public struct IndexingRecoveryBar: View {
                 prominent: true,
                 action: onContinue
             )
-            recoveryButton("Reset AI tags", icon: "arrow.counterclockwise", prominent: false) {
+            recoveryButton(tr("Reset AI tags", "Effacer les tags IA"), icon: "arrow.counterclockwise", prominent: false) {
                 confirm = SiftConfirm(
-                    title: "Clear the tags?",
-                    message: "Saved tags and suggested groups are cleared. The files stay in the catalog, and tagging can run again.",
-                    confirmTitle: "Clear tags",
+                    title: tr("Clear the tags?", "Effacer les tags ?"),
+                    message: tr("Saved tags and suggested groups are cleared. The files stay in the catalog, and tagging can run again.", "Les tags enregistrés et les groupes suggérés sont retirés. Les fichiers restent au catalogue, et l’étiquetage peut recommencer."),
+                    confirmTitle: tr("Clear tags", "Effacer les tags"),
                     run: onResetAI
                 )
             }
-            recoveryButton("Clear", icon: "xmark", prominent: false) {
+            recoveryButton(tr("Clear", "Effacer"), icon: "xmark", prominent: false) {
                 confirm = SiftConfirm(
-                    title: "Dismiss this status?",
-                    message: "The status bar goes away. The catalog is not changed.",
-                    confirmTitle: "Dismiss",
+                    title: tr("Dismiss this status?", "Fermer ce message ?"),
+                    message: tr("The status bar goes away. The catalog is not changed.", "La barre disparaît. Le catalogue n’est pas modifié."),
+                    confirmTitle: tr("Dismiss", "Fermer"),
                     destructive: false,
                     run: onDismiss
                 )
@@ -53,9 +54,9 @@ public struct IndexingRecoveryBar: View {
 
     private var continueTitle: String {
         if pendingAnalysisCount > 0 {
-            return "Continue AI (\(pendingAnalysisCount))"
+            return tr("Continue AI (\(pendingAnalysisCount))", "Continuer l’IA (\(pendingAnalysisCount))")
         }
-        return "Continue"
+        return tr("Continue", "Continuer")
     }
 
     private func recoveryButton(

@@ -31,7 +31,7 @@ public struct LibraryToolbar: View {
     public var body: some View {
         HStack(spacing: 12) {
             Button(action: onAddFolder) {
-                Label("Add folder", systemImage: "folder.badge.plus")
+                Label(tr("Add folder", "Ajouter"), systemImage: "folder.badge.plus")
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.regular)
@@ -44,17 +44,17 @@ public struct LibraryToolbar: View {
             .prismClickable()
 
             Button(action: onSearch) {
-                Label("Search content", systemImage: "sparkle.magnifyingglass")
+                Label(tr("Search content", "Rechercher"), systemImage: "sparkle.magnifyingglass")
             }
             .buttonStyle(.borderedProminent)
-            .help("Find visible content, OCR text, people, labels, and filenames in the indexed catalog (⌘K)")
+            .help(tr("Find visible content, OCR text, people, labels, and filenames in the indexed catalog (⌘K)", "Trouver ce que montrent les images, le texte lu, les personnes, les labels et les noms de fichiers du catalogue (⌘K)"))
             .keyboardShortcut("k", modifiers: .command)
             .prismClickable()
 
             Spacer()
 
             VStack(alignment: .trailing, spacing: 2) {
-                Text("\(assetCount) in the catalog")
+                Text(tr("\(assetCount) in the catalog", "\(assetCount) dans le catalogue"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if !statusNote.isEmpty {
@@ -66,7 +66,7 @@ public struct LibraryToolbar: View {
                 }
             }
 
-            Picker("View", selection: $viewMode) {
+            Picker(tr("View", "Vue"), selection: $viewMode) {
                 ForEach(LibraryViewMode.allCases) { mode in
                     Label(mode.label, systemImage: mode.systemImage)
                         .tag(mode)

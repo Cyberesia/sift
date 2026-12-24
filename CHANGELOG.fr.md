@@ -7,6 +7,11 @@ Le détail anglais est dans [CHANGELOG.md](./CHANGELOG.md).
 
 ## [Non publié]
 
+### Modifié
+
+- La bibliothèque parle aussi français : barre latérale, barre d’outils, filtres, jardin, recherche et barre de scan. Les dates des phrases françaises sont en français.
+- Une recherche avec un seul résultat dit « 1 résultat ».
+
 ## [0.2.0] - 2026-11-25
 
 ### Ajouté

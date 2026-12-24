@@ -67,7 +67,7 @@ public struct CommandOrb: View {
                         Image(systemName: "sparkle.magnifyingglass")
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(PrismTheme.accent)
-                        TextField("Describe an image, person, place, filename, or text…", text: $query)
+                        TextField(tr("Describe an image, person, place, filename, or text…", "Décrivez une image, une personne, un lieu, un nom de fichier ou un texte…"), text: $query)
                             .textFieldStyle(.plain)
                             .font(.system(size: 19, weight: .medium, design: .rounded))
                             .onSubmit(onCommit)
@@ -89,7 +89,7 @@ public struct CommandOrb: View {
                             .prismClickable()
                             .foregroundStyle(.secondary)
                         }
-                        Text("↩ Search")
+                        Text(tr("↩ Search", "↩ Chercher"))
                             .font(.caption.monospaced())
                             .foregroundStyle(.tertiary)
                     }
@@ -114,7 +114,7 @@ public struct CommandOrb: View {
 
                     if query.isEmpty, !savedSearches.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Saved searches")
+                            Text(tr("Saved searches", "Recherches enregistrées"))
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.secondary)
                             ForEach(savedSearches.prefix(6), id: \.id) { saved in
@@ -140,10 +140,10 @@ public struct CommandOrb: View {
 
                     if !query.isEmpty {
                         HStack {
-                        TextField("Save search as…", text: $saveName)
+                        TextField(tr("Save search as…", "Enregistrer la recherche sous…"), text: $saveName)
                             .textFieldStyle(.roundedBorder)
                             .font(.caption)
-                        Button("Save") {
+                        Button(tr("Save", "Enregistrer")) {
                             onSaveSearch(saveName)
                             saveName = ""
                         }
@@ -171,11 +171,11 @@ public struct CommandOrb: View {
             Image(systemName: "photo.on.rectangle.angled")
                 .font(.system(size: 34, weight: .ultraLight))
                 .foregroundStyle(PrismTheme.accentGradient)
-            Text("Search your visual library")
+            Text(tr("Search your visual library", "Cherchez dans votre bibliothèque visuelle"))
                 .font(.headline)
             Text(semanticReady
-                 ? "CLIP searches what the picture shows. Turn on Filenames to also match names and text inside the image."
-                 : "Search filenames, OCR, Vision labels, and people. Install the local CLIP model to add visual-language search.")
+                 ? tr("CLIP searches what the picture shows. Turn on Filenames to also match names and text inside the image.", "CLIP cherche ce que l’image montre. Activez Noms de fichiers pour chercher aussi les noms et le texte dans l’image.")
+                 : tr("Search filenames, OCR, Vision labels, and people. Install the local CLIP model to add visual-language search.", "Cherche les noms de fichiers, l’OCR, les labels Vision et les personnes. Installez le modèle CLIP local pour décrire une image avec vos mots."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -184,23 +184,31 @@ public struct CommandOrb: View {
         .frame(maxWidth: .infinity, minHeight: 150)
     }
 
+    private var matchCount: String {
+        switch results.count {
+        case 0: tr("No pictures found", "Aucune image trouvée")
+        case 1: tr("1 match", "1 résultat")
+        default: tr("\(results.count) matches", "\(results.count) résultats")
+        }
+    }
+
     private var visualResults: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(results.isEmpty ? "No pictures found" : "\(results.count) matches")
+                Text(matchCount)
                     .font(.caption.weight(.semibold))
                 Spacer()
-                Toggle("Filenames", isOn: $includeFileNames)
+                Toggle(tr("Filenames", "Noms de fichiers"), isOn: $includeFileNames)
                     #if os(macOS)
                     .toggleStyle(.checkbox)
                     .prismClickable()
                     #endif
                     .font(.caption.weight(.medium))
-                    .help("Include file names and text read inside the picture. Off keeps the search on what the picture shows.")
+                    .help(tr("Include file names and text read inside the picture. Off keeps the search on what the picture shows.", "Inclut les noms de fichiers et le texte lu dans l’image. Décoché, la recherche reste sur ce que l’image montre."))
                 Label(
                     semanticReady
-                        ? (includeFileNames ? "Visual CLIP + filenames" : "Visual content only")
-                        : (includeFileNames ? "Filenames, OCR & labels" : "OCR, labels & people"),
+                        ? (includeFileNames ? tr("Visual CLIP + filenames", "CLIP visuel + noms de fichiers") : tr("Visual content only", "Contenu visuel seul"))
+                        : (includeFileNames ? tr("Filenames, OCR & labels", "Noms, OCR et labels") : tr("OCR, labels & people", "OCR, labels et personnes")),
                     systemImage: semanticReady ? "brain.head.profile" : "text.magnifyingglass"
                 )
                     .font(.caption2)
@@ -210,10 +218,10 @@ public struct CommandOrb: View {
             if !semanticReady, analyzedCount < catalogCount {
                 HStack(spacing: 8) {
                     Image(systemName: "info.circle")
-                    Text("Content recognition is ready for \(analyzedCount) of \(catalogCount) items. Until analysis finishes, unmatched items can only be found by filename or metadata.")
+                    Text(tr("Content recognition is ready for \(analyzedCount) of \(catalogCount) items. Until analysis finishes, unmatched items can only be found by filename or metadata.", "La reconnaissance du contenu est prête pour \(analyzedCount) éléments sur \(catalogCount). D’ici la fin de l’analyse, les autres se trouvent par leur nom ou leurs métadonnées."))
                         .lineLimit(2)
                     Spacer()
-                    Button("Analyze remaining", action: onRunAnalysis)
+                    Button(tr("Analyze remaining", "Analyser le reste"), action: onRunAnalysis)
                         .buttonStyle(.bordered)
                         .prismClickable()
                         .controlSize(.small)
@@ -226,9 +234,9 @@ public struct CommandOrb: View {
 
             if results.isEmpty {
                 ContentUnavailableView(
-                    "No visual matches",
+                    tr("No visual matches", "Aucune correspondance visuelle"),
                     systemImage: "photo.badge.exclamationmark",
-                    description: Text("Try a filename, visible text, person, place, or a broader description.")
+                    description: Text(tr("Try a filename, visible text, person, place, or a broader description.", "Essayez un nom de fichier, un texte visible, une personne, un lieu ou une description plus large."))
                 )
                 .frame(maxWidth: .infinity, minHeight: 250)
             } else {

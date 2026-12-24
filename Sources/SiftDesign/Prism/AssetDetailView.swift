@@ -69,7 +69,7 @@ public struct AssetDetailView: View {
         Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
             GridRow {
                 Text("Pipeline").foregroundStyle(.secondary)
-                Text(asset.pipeline.displayName)
+                Text(asset.pipeline.title)
             }
             GridRow {
                 Text("Categories").foregroundStyle(.secondary)

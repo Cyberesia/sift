@@ -36,6 +36,14 @@ public enum SiftLanguage: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+extension SiftLanguage {
+    /// For dates shown inside a sentence, so "Ajouté le" is followed by a French date whatever the Mac's language is.
+    public static var locale: Locale {
+        guard isFrench, Locale.current.language.languageCode?.identifier != "fr" else { return .current }
+        return Locale(identifier: "fr_FR")
+    }
+}
+
 /// English or French copy, picked by the language in Settings.
 public func tr(_ english: String, _ french: String) -> String {
     SiftLanguage.isFrench ? french : english

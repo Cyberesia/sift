@@ -49,7 +49,7 @@ public struct OrbitGardenView: View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Garden")
+                    Text(tr("Garden", "Jardin"))
                         .font(.headline)
                     Text(stage.caption)
                         .font(.caption)
@@ -57,7 +57,7 @@ public struct OrbitGardenView: View {
                         .lineLimit(2)
                 }
                 Spacer(minLength: 8)
-                Picker("Layout", selection: $stage) {
+                Picker(tr("Layout", "Disposition"), selection: $stage) {
                     ForEach(GardenStage.allCases) { mode in
                         Text(mode.label).tag(mode)
                     }
@@ -73,7 +73,7 @@ public struct OrbitGardenView: View {
                         zoom = 1.35
                         openGeneration += 1
                     } label: {
-                        Label("Refocus", systemImage: "scope")
+                        Label(tr("Refocus", "Recentrer"), systemImage: "scope")
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
@@ -222,7 +222,7 @@ public struct OrbitGardenView: View {
                     .zIndex(hoveredAssetID == card.asset.id ? 10_000 : card.projection.depth)
                 }
                 if visibleAssets.isEmpty {
-                    Text(directions.isEmpty ? "Nothing in this view yet." : "No photos match these directions.")
+                    Text(directions.isEmpty ? tr("Nothing in this view yet.", "Rien dans cette vue pour l’instant.") : tr("No photos match these directions.", "Aucune photo ne correspond à ces styles."))
                         .font(.subheadline)
                         .foregroundStyle(PrismTheme.textSecondary)
                 }

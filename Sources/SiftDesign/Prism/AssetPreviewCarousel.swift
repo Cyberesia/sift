@@ -200,7 +200,7 @@ public struct AssetPreviewCarousel: View {
                     Text(asset.fileName)
                         .font(.headline)
                         .lineLimit(1)
-                    Text("\(selectionIndex + 1) of \(assets.count) · \(asset.pipeline.displayName)")
+                    Text(tr("\(selectionIndex + 1) of \(assets.count) · \(asset.pipeline.title)", "\(selectionIndex + 1) sur \(assets.count) · \(asset.pipeline.title)"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -374,7 +374,7 @@ public struct AssetPreviewCarousel: View {
                         icon: "square.grid.2x2",
                         description: "How Sift classified this item."
                     ) {
-                        Text(asset.pipeline.displayName)
+                        Text(asset.pipeline.title)
                             .font(.caption.weight(.semibold))
                     }
 

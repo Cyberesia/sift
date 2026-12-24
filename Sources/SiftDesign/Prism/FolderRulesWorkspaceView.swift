@@ -390,7 +390,7 @@ public struct FolderRulesWorkspaceView: View {
     }
 
     private func historyCaption(_ entry: RuleActivity) -> String {
-        var parts = [entry.ruleName, entry.date.formatted(date: .abbreviated, time: .shortened)]
+        var parts = [entry.ruleName, entry.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: SiftLanguage.locale))]
         if !entry.answeredBy.isEmpty { parts.append(tr("read by \(entry.answeredBy)", "lu par \(entry.answeredBy)")) }
         if entry.isUndone { parts.append(tr("undone", "annulé")) }
         return parts.joined(separator: " · ")

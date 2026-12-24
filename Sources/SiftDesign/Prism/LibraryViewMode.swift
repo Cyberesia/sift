@@ -1,4 +1,5 @@
 import Foundation
+import SiftCore
 
 public enum LibraryViewMode: String, CaseIterable, Identifiable, Sendable {
     case grid
@@ -9,9 +10,9 @@ public enum LibraryViewMode: String, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .grid: "Grid"
-        case .list: "List"
-        case .orbit: "Garden"
+        case .grid: tr("Grid", "Grille")
+        case .list: tr("List", "Liste")
+        case .orbit: tr("Garden", "Jardin")
         }
     }
 

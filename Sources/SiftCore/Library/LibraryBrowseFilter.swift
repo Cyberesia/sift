@@ -32,12 +32,12 @@ public enum LibraryAssetSort: String, CaseIterable, Sendable, Codable {
 
     public var displayName: String {
         switch self {
-        case .dateModifiedNewest: "Date (newest)"
-        case .dateModifiedOldest: "Date (oldest)"
-        case .fileNameAZ: "Name (A–Z)"
-        case .fileNameZA: "Name (Z–A)"
-        case .fileSizeLargest: "Size (largest)"
-        case .fileSizeSmallest: "Size (smallest)"
+        case .dateModifiedNewest: tr("Date (newest)", "Date (plus récents)")
+        case .dateModifiedOldest: tr("Date (oldest)", "Date (plus anciens)")
+        case .fileNameAZ: tr("Name (A–Z)", "Nom (A–Z)")
+        case .fileNameZA: tr("Name (Z–A)", "Nom (Z–A)")
+        case .fileSizeLargest: tr("Size (largest)", "Taille (plus gros)")
+        case .fileSizeSmallest: tr("Size (smallest)", "Taille (plus petits)")
         }
     }
 }
@@ -51,11 +51,11 @@ public enum LibraryKindFilter: String, CaseIterable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .all: "All kinds"
-        case .photos: "Photos"
-        case .videos: "Videos"
-        case .screenshots: "Screenshots"
-        case .withFaces: "With faces"
+        case .all: tr("All kinds", "Tous les types")
+        case .photos: tr("Photos", "Photos")
+        case .videos: tr("Videos", "Vidéos")
+        case .screenshots: tr("Screenshots", "Captures d’écran")
+        case .withFaces: tr("With faces", "Avec des visages")
         }
     }
 

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The library speaks French too: sidebar, toolbar, filters, Garden, search and the scan bar. Dates in French sentences are French.
+- A search with a single result says “1 match”.
+
 ## [0.2.0] - 2026-11-25
 
 ### Added
