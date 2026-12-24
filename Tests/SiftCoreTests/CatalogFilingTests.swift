@@ -71,8 +71,8 @@ import Testing
     #expect(summary.stillAtOrigin == 1)
     #expect(summary.untouched == 1)
     #expect(summary.filedOutside == 0)
-    #expect(summary.line(folderName: "80").contains("already inside"))
-    #expect(summary.line(folderName: "80").contains("original"))
+    #expect(summary.line(folderName: "80").contains(tr("already inside", "déjà dans")))
+    #expect(summary.line(folderName: "80").contains(tr("original", "d’origine")))
 }
 
 @Test func filingNoticesCopiesThatLandedBesideTheDestination() {
@@ -92,7 +92,7 @@ import Testing
     #expect(summary.filedOutside == 1)
     #expect(summary.stillAtOrigin == 1)
     #expect(summary.inDestination == 0)
-    #expect(summary.line(folderName: "80").contains("next to"))
+    #expect(summary.line(folderName: "80").contains(tr("next to", "à côté de")))
 }
 
 @Test func organizePlanSkipsFilesAlreadyFiled() {
@@ -112,6 +112,6 @@ import Testing
 }
 
 @Test func scanActivityNamesTheSelectedKinds() {
-    #expect(ScanActivityCopy.lookingFor([.audio]) == "Looking for audio…")
-    #expect(ScanActivityCopy.lookingFor([.audio, .image]) == "Looking for photos and audio…")
+    #expect(ScanActivityCopy.lookingFor([.audio]) == tr("Looking for audio…", "Recherche d’audio…"))
+    #expect(ScanActivityCopy.lookingFor([.audio, .image]) == tr("Looking for photos and audio…", "Recherche de photos et audio…"))
 }

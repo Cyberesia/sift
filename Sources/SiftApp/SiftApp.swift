@@ -25,22 +25,22 @@ struct SiftApplication: App {
                 Button(tr("Run Setup…", "Configuration…")) { session.openSetup() }
             }
             CommandGroup(after: .newItem) {
-                Button("Add Folder…") {
+                Button(tr("Add Folder…", "Ajouter un dossier…")) {
                     Task { await session.addFolder() }
                 }
                 .keyboardShortcut("o", modifiers: [.command, .shift])
 
-                Button("Index Photos Library") {
+                Button(tr("Index Photos Library", "Indexer la photothèque")) {
                     Task { await session.enablePhotosLibrary() }
                 }
 
-                Button("Rescan All Saved Folders") {
+                Button(tr("Rescan All Saved Folders", "Rescanner tous les dossiers enregistrés")) {
                     session.rescanAllFolderSources()
                 }
 
                 Divider()
 
-                Button("Command Orb") {
+                Button(tr("Command Orb", "Rechercher…")) {
                     NotificationCenter.default.post(name: .siftToggleCommandOrb, object: nil)
                 }
                 .keyboardShortcut("k", modifiers: .command)

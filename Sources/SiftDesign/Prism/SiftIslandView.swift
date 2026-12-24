@@ -139,7 +139,7 @@ public struct SiftIslandView: View {
                 }
                 .buttonStyle(.plain)
                 .prismClickable()
-                .notchTooltip("Quit Sift", leading: true)
+                .notchTooltip(tr("Quit Sift", "Quitter Sift"), leading: true)
             }
         }
         .padding(.top, NotchRailMetrics.topPadding)
@@ -228,7 +228,7 @@ public struct SiftIslandView: View {
                     }
                     .onEnded { _ in moveOrigin = nil }
             )
-            .help("Drag along the screen edge")
+            .help(tr("Drag along the screen edge", "Glisser le long du bord de l’écran"))
     }
 
     private func hoverCard(_ item: NotchRailItem, tailBias: CGFloat) -> some View {
@@ -295,7 +295,7 @@ public struct SiftIslandView: View {
                 .font(.caption)
                 .foregroundStyle(PrismTheme.wash.opacity(0.7))
                 .lineLimit(2)
-            Text("\(chrome.assetCount) found · \(chrome.skippedTrees) trees skipped")
+            Text(tr("\(chrome.assetCount) found · \(chrome.skippedTrees) trees skipped", "\(chrome.assetCount) \(frPlural(chrome.assetCount, "trouvé", "trouvés")) · \(chrome.skippedTrees) \(frPlural(chrome.skippedTrees, "dossier ignoré", "dossiers ignorés"))"))
                 .font(.caption2)
                 .foregroundStyle(PrismTheme.wash.opacity(0.55))
             if let fraction = jobs.progress.fraction {
@@ -306,11 +306,11 @@ public struct SiftIslandView: View {
             if jobs.progress.kind != .idle {
                 HStack(spacing: 8) {
                     Button("Pause", action: onPause)
-                        .notchTooltip("Pause this step. Nothing already saved is lost.")
-                    Button("Resume", action: onResume)
-                        .notchTooltip("Continue the current step.")
+                        .notchTooltip(tr("Pause this step. Nothing already saved is lost.", "Met cette étape en pause. Rien de ce qui est enregistré n’est perdu."))
+                    Button(tr("Resume", "Reprendre"), action: onResume)
+                        .notchTooltip(tr("Continue the current step.", "Reprend l’étape en cours."))
                     Button("Stop", action: onStop)
-                        .notchTooltip("Stop here and keep every file already cataloged.")
+                        .notchTooltip(tr("Stop here and keep every file already cataloged.", "S’arrête ici et garde tous les fichiers déjà au catalogue."))
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PrismTheme.textPrimary)
@@ -320,7 +320,7 @@ public struct SiftIslandView: View {
         case .library:
             HStack(spacing: 7) {
                 metric("\(chrome.photoCount)", "Photos")
-                metric("\(chrome.videoCount)", "Videos")
+                metric("\(chrome.videoCount)", tr("Videos", "Vidéos"))
                 metric("\(chrome.audioCount)", "Audio")
             }
             if !chrome.latest.isEmpty {
@@ -336,50 +336,50 @@ public struct SiftIslandView: View {
                     }
                 }
             }
-            Button("Entire Mac", action: onBrowseCatalog)
+            Button(tr("Entire Mac", "Mac entier"), action: onBrowseCatalog)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PrismTheme.textPrimary)
                 .buttonStyle(.plain)
                 .prismClickable()
         case .garden:
             Text(chrome.clipReady
-                 ? "CLIP on this Mac · \(chrome.clipEmbeddedCount) of \(chrome.photoCount + chrome.videoCount) embedded"
-                 : "Vision labels + OCR · CLIP downloads on first launch")
+                 ? tr("CLIP on this Mac · \(chrome.clipEmbeddedCount) of \(chrome.photoCount + chrome.videoCount) embedded", "CLIP sur ce Mac · \(chrome.clipEmbeddedCount) \(frPlural(chrome.clipEmbeddedCount, "lu", "lus")) sur \(chrome.photoCount + chrome.videoCount)")
+                 : tr("Vision labels + OCR · CLIP downloads on first launch", "Labels Vision + OCR · CLIP se télécharge au premier lancement"))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.wash.opacity(0.7))
-            Button("Open visual Garden", action: onOpenGarden)
+            Button(tr("Open visual Garden", "Ouvrir le Jardin"), action: onOpenGarden)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PrismTheme.accentSecondary)
                 .buttonStyle(.plain)
                 .prismClickable()
         case .sources:
-            Text(dropTargeted ? "Drop to add a folder" : "\(chrome.folderCount) roots · \(chrome.fullDiskAccess ? "Full Disk Access" : "Chosen folders")")
+            Text(dropTargeted ? tr("Drop to add a folder", "Déposez pour ajouter un dossier") : tr("\(chrome.folderCount) roots · \(chrome.fullDiskAccess ? "Full Disk Access" : "Chosen folders")", "\(chrome.folderCount) \(frPlural(chrome.folderCount, "dossier", "dossiers")) · \(chrome.fullDiskAccess ? "Accès complet au disque" : "Dossiers choisis")"))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.wash.opacity(0.7))
         case .inbox:
-            Text("\(chrome.inboxCount) still in source folders")
+            Text(tr("\(chrome.inboxCount) still in source folders", "\(chrome.inboxCount) encore dans les dossiers sources"))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.wash.opacity(0.7))
         case .organize:
-            Text("\(chrome.planCount) safe · \(chrome.blockedPlanCount) held in projects")
+            Text(tr("\(chrome.planCount) safe · \(chrome.blockedPlanCount) held in projects", "\(chrome.planCount) \(frPlural(chrome.planCount, "prêt", "prêts")) · \(chrome.blockedPlanCount) \(frPlural(chrome.blockedPlanCount, "retenu", "retenus")) dans des projets"))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.wash.opacity(0.7))
-            Button("Preview plan", action: onPreviewPlan)
+            Button(tr("Preview plan", "Voir le plan"), action: onPreviewPlan)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PrismTheme.textPrimary)
                 .buttonStyle(.plain)
                 .prismClickable()
         case .review:
-            Text("\(chrome.suggestionCount) suggestions to accept")
+            Text(tr("\(chrome.suggestionCount) suggestions to accept", "\(chrome.suggestionCount) \(frPlural(chrome.suggestionCount, "suggestion", "suggestions")) à accepter"))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.wash.opacity(0.7))
-            Button("Open review queue") { onOpenMode(.review) }
+            Button(tr("Open review queue", "Ouvrir la file de revue")) { onOpenMode(.review) }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PrismTheme.accentSecondary)
                 .buttonStyle(.plain)
                 .prismClickable()
         case .duplicates:
-            Text(chrome.duplicateCount == 0 ? "Scan for duplicates" : "\(chrome.duplicateCount) groups")
+            Text(chrome.duplicateCount == 0 ? tr("Scan for duplicates", "Chercher les doublons") : tr("\(chrome.duplicateCount) groups", "\(chrome.duplicateCount) \(frPlural(chrome.duplicateCount, "groupe", "groupes"))"))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.wash.opacity(0.7))
         case .search:
@@ -413,7 +413,7 @@ public struct SiftIslandView: View {
 
     private var searchBody: some View {
         VStack(alignment: .leading, spacing: 6) {
-            TextField("Search", text: $chrome.query)
+            TextField(tr("Search", "Rechercher"), text: $chrome.query)
                 .textFieldStyle(.plain)
                 .font(.caption)
                 .foregroundStyle(PrismTheme.textPrimary)
@@ -421,13 +421,13 @@ public struct SiftIslandView: View {
                 .onChange(of: chrome.query) { _, query in
                     onQueryEdited(query)
                 }
-            Button("Entire Mac", action: onBrowseCatalog)
+            Button(tr("Entire Mac", "Mac entier"), action: onBrowseCatalog)
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(PrismTheme.wash.opacity(0.8))
                 .buttonStyle(.plain)
                 .prismClickable()
             if !chrome.query.isEmpty {
-                Button("Clear") {
+                Button(tr("Clear", "Effacer")) {
                     chrome.query = ""
                     onClearSearch()
                 }
@@ -438,7 +438,7 @@ public struct SiftIslandView: View {
             }
             if chrome.searchActive {
                 if chrome.hits.isEmpty {
-                    Text("No matches")
+                    Text(tr("No matches", "Aucun résultat"))
                         .font(.caption2)
                         .foregroundStyle(PrismTheme.wash.opacity(0.55))
                 }

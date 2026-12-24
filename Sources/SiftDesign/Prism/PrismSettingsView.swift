@@ -267,8 +267,8 @@ public struct PrismSettingsView: View {
     private var generalPage: some View {
         VStack(alignment: .leading, spacing: 28) {
             PrismSettingsSection(title: tr("Language", "Langue"), footer: tr(
-                "Screens not yet translated stay in English. Translations are welcome on GitHub.",
-                "Les écrans pas encore traduits restent en anglais. Les traductions sont bienvenues sur GitHub."
+                "The words Sift finds in pictures stay in English. Corrections are welcome on GitHub.",
+                "Les mots que Sift trouve dans les images restent en anglais. Les corrections sont bienvenues sur GitHub."
             )) {
                 Picker("", selection: $appearance.language) {
                     ForEach(SiftLanguage.allCases) { Text($0.title).tag($0) }
@@ -369,9 +369,9 @@ public struct PrismSettingsView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(tr("How Jev is used", "Comment Jev est utilisé"))
                             .font(.headline)
-                        Text("With a key saved, Jev can classify an assistant command from the phrase, allowed actions, and a short catalog summary. Organization proposals can include filenames, extensions, kinds, source folders, sizes, dates, dimensions, durations, scored labels, and up to three short OCR lines. Document labeling can send opening lines, headings, sheet names, and column headers. Files, photos, video, and audio stay on this Mac. No key, or a failed answer, keeps the on-device result.")
-                        Text("Create or copy an API key from your TypeSafe account, paste it below, then choose Save to Keychain.")
-                        Link("Open TypeSafe documentation", destination: URL(string: "https://docs.typesafe.ai")!)
+                        Text(tr("With a key saved, Jev can classify an assistant command from the phrase, allowed actions, and a short catalog summary. Organization proposals can include filenames, extensions, kinds, source folders, sizes, dates, dimensions, durations, scored labels, and up to three short OCR lines. Document labeling can send opening lines, headings, sheet names, and column headers. Files, photos, video, and audio stay on this Mac. No key, or a failed answer, keeps the on-device result.", "Avec une clé enregistrée, Jev peut classer une commande de l’assistant à partir de la phrase, des actions permises et d’un court résumé du catalogue. Les propositions de rangement peuvent contenir noms de fichiers, extensions, types, dossiers sources, tailles, dates, dimensions, durées, labels notés et jusqu’à trois courtes lignes de texte lu. L’étiquetage des documents peut envoyer les premières lignes, les titres, les noms de feuilles et les en-têtes de colonnes. Fichiers, photos, vidéos et audio restent sur ce Mac. Sans clé, ou si la réponse échoue, le résultat de ce Mac est gardé."))
+                        Text(tr("Create or copy an API key from your TypeSafe account, paste it below, then choose Save to Keychain.", "Créez ou copiez une clé API depuis votre compte TypeSafe, collez-la ci-dessous, puis choisissez Enregistrer dans le trousseau."))
+                        Link(tr("Open TypeSafe documentation", "Ouvrir la documentation TypeSafe"), destination: URL(string: "https://docs.typesafe.ai")!)
                     }
                     .font(.caption)
                     .padding(16)
@@ -379,7 +379,7 @@ public struct PrismSettingsView: View {
                 }
             }
             HStack {
-                SecureField(jevSaved ? tr("Replace stored API key…", "Remplacer la clé enregistrée…") : "Paste TYPESAFE_API_KEY…", text: $jevKey)
+                SecureField(jevSaved ? tr("Replace stored API key…", "Remplacer la clé enregistrée…") : tr("Paste TYPESAFE_API_KEY…", "Collez TYPESAFE_API_KEY…"), text: $jevKey)
                     .textFieldStyle(.roundedBorder)
                 Button(tr("Save to Keychain", "Enregistrer dans le trousseau")) {
                     JevCredential.save(jevKey)
@@ -419,7 +419,7 @@ public struct PrismSettingsView: View {
             PrismSettingsSection(
                 title: tr("Destinations", "Destinations"),
                 footer: tr("Move or Copy sends files into Photos, Videos, and Gather under the active destination. Rules can use any destination. Add one in Organize or during setup.",
-                           "Déplacer ou Copier envoie les fichiers dans Photos, Vidéos et Gather de la destination active. Les règles peuvent utiliser n’importe quelle destination. Ajoutez-en une dans Organiser ou pendant la configuration.")
+                           "Déplacer ou Copier envoie les fichiers dans les dossiers Photos, Videos et Gather de la destination active. Les règles peuvent utiliser n’importe quelle destination. Ajoutez-en une dans Organiser ou pendant la configuration.")
             ) {
                 destinationsContent
             }
@@ -663,9 +663,9 @@ public struct PrismSettingsView: View {
             if !record.isUndone {
                 Button(tr("Undo", "Annuler")) {
                     confirm = SiftConfirm(
-                        title: "Undo this transfer?",
-                        message: "Sift tries to put the file back. That only works if the file is still at the destination.",
-                        confirmTitle: "Undo transfer"
+                        title: tr("Undo this transfer?", "Remettre le fichier à sa place ?"),
+                        message: tr("Sift tries to put the file back. That only works if the file is still at the destination.", "Sift essaie de remettre le fichier dans son dossier d’origine. Cela ne marche que si le fichier est encore dans la destination."),
+                        confirmTitle: tr("Undo transfer", "Remettre le fichier")
                     ) {
                         onUndoTransfer(record)
                     }

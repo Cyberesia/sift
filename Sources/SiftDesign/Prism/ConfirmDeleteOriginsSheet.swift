@@ -1,3 +1,4 @@
+import SiftCore
 import SwiftUI
 
 public struct ConfirmDeleteOriginsSheet: View {
@@ -13,9 +14,9 @@ public struct ConfirmDeleteOriginsSheet: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Delete originals?")
+            Text(tr("Delete originals?", "Supprimer les originaux ?"))
                 .font(.title3.weight(.semibold))
-            Text("Copied \(paths.count) file(s). Remove originals from their previous locations?")
+            Text(tr("Copied \(paths.count) file(s). Remove originals from their previous locations?", frPlural(paths.count, "\(paths.count) fichier copié. Retirer l’original de son ancien emplacement ?", "\(paths.count.grouped) fichiers copiés. Retirer les originaux de leur ancien emplacement ?")))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             ScrollView {
@@ -26,7 +27,7 @@ public struct ConfirmDeleteOriginsSheet: View {
                             .lineLimit(1)
                     }
                     if paths.count > 8 {
-                        Text("…and \(paths.count - 8) more")
+                        Text(tr("…and \(paths.count - 8) more", "…et \((paths.count - 8).grouped) \(frPlural(paths.count - 8, "autre", "autres"))"))
                             .font(.caption2)
                             .foregroundStyle(.tertiary)
                     }
@@ -34,10 +35,10 @@ public struct ConfirmDeleteOriginsSheet: View {
             }
             .frame(maxHeight: 120)
             HStack {
-                Button("Keep originals", action: onKeep)
+                Button(tr("Keep originals", "Garder les originaux"), action: onKeep)
                     .prismClickable()
                 Spacer()
-                Button("Delete originals", role: .destructive, action: onDelete)
+                Button(tr("Delete originals", "Supprimer les originaux"), role: .destructive, action: onDelete)
                     .prismClickable()
             }
         }

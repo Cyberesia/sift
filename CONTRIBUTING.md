@@ -26,7 +26,7 @@ swift run Sift
 
 Small, well-bounded work that helps right away:
 
-- **Translate a screen.** Discover, Organize, Review AI, the viewer and the notch are still English only. Pick one file in `Sources/SiftDesign/Prism/` and follow [Translations](#translations).
+- **Polish the French.** Every screen speaks English and French. If a sentence reads badly or a button is cut, fix it next to its view in `Sources/SiftDesign/Prism/` and follow [Translations](#translations).
 - **Add a rule template.** `FolderRuleTemplate` in `Sources/SiftCore/Rules/FolderRule.swift`, with a test in `Tests/SiftCoreTests/FolderRuleTests.swift`.
 - **Teach Sift's own reading a document type.** Keyword families live in `SiftJudge.keywords(for:)`; date and amount patterns in `LocalExtraction`. Every pattern needs a test.
 - **Add a skin.** One case and five colours in `PrismSkin` (`Sources/SiftDesign/Prism/PrismAppearance.swift`). Check it in light and dark.
@@ -35,14 +35,14 @@ Small, well-bounded work that helps right away:
 
 ## Translations
 
-Copy is written next to the view that shows it, as `tr("English", "Français")` (`Sources/SiftCore/Localization/SiftLanguage.swift`). To translate a screen, wrap each visible string:
+Copy is written next to the view that shows it, as `tr("English", "Français")` (`Sources/SiftCore/Localization/SiftLanguage.swift`). Wrap each visible string:
 
 ```swift
 Text("Scan again")                     // before
 Text(tr("Scan again", "Rescanner"))    // after
 ```
 
-Keep the English unchanged, keep sentences short and plain, and use typographic quotes and apostrophes in French (« », ’). Help articles in `SiftHelp.swift` already take both languages. To add a third language, add a case to `SiftLanguage` and an argument to `tr`, then fill it screen by screen.
+Keep the English unchanged, keep sentences short and plain, and use typographic quotes and apostrophes in French (« », ’). For counts and sizes, use `count.grouped`, `bytes.fileSize` and `frPlural(count, "fichier", "fichiers")`, so numbers follow the chosen language. Help articles in `SiftHelp.swift` already take both languages. To add a third language, add a case to `SiftLanguage` and an argument to `tr`, then fill it screen by screen.
 
 ## Screenshots and recordings
 

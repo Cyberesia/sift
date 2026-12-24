@@ -216,17 +216,54 @@ private let invoiceRule = FolderRuleTemplate.invoices.make(watchedFolderID: "dow
 
 // MARK: - Priority, saved rules, new actions
 
-@MainActor @Test func rulesCanBeReordered() throws {
-    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("sift-rules-\(UUID().uuidString)", isDirectory: true)
-    defer { try? FileManager.default.removeItem(at: folder) }
-    let engine = FolderRuleEngine(
+@MainActor @Test func describedRulesFindFoldersByTheirFrenchName() {
+    let saved = ["Pictures", "Downloads", "Desktop"]
+    #expect(FolderRuleEngine.folderName(in: "PDF contracts from Downloads go to Contracts", from: saved) == "Downloads")
+    #expect(FolderRuleEngine.folderName(in: "Les contrats PDF des Téléchargements vont dans Contrats", from: saved) == "Downloads")
+    #expect(FolderRuleEngine.folderName(in: "Les images du Bureau vont dans Photos", from: saved) == "Desktop")
+    #expect(FolderRuleEngine.folderName(in: "Range les images par mois", from: saved) == "Pictures")
+    #expect(FolderRuleEngine.folderName(in: "Range les vidéos par mois", from: saved) == nil)
+}
+
+@MainActor private func makeEngine(in folder: URL, defaults: UserDefaults) throws -> FolderRuleEngine {
+    FolderRuleEngine(
         bookmarkStore: BookmarkStore(),
         destinationStore: DestinationStore(),
         indexStore: MediaIndexStore(container: try ModelContainer(for: StratumSchema.schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: true)])),
         journal: TransferJournal(store: MediaIndexStore(container: try ModelContainer(for: StratumSchema.schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: true)]))),
-        intelligence: IntelligenceCenter(defaults: UserDefaults(suiteName: "sift.tests.\(UUID().uuidString)")!),
+        intelligence: IntelligenceCenter(defaults: defaults),
         storageDirectory: folder
     )
+}
+
+/// When the chosen model is down, Sift reads the file itself and even an automatic rule asks first, in every language.
+@MainActor @Test func aRuleKnowsThatTheChosenModelDidNotAnswer() async throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("sift-rules-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let invoice = folder.appendingPathComponent("Invoice_88231.txt")
+    try "Acme Corp\nInvoice 88231\nDate: 2026-11-03\nTotal due: 129.00 EUR".write(to: invoice, atomically: true, encoding: .utf8)
+    let rule = FolderRule(name: "Invoices", check: "an invoice or receipt", fields: ["vendor", "date"], renameTemplate: "{vendor} {date}")
+
+    for (provider, fellBackExpected) in [(IntelligenceProviderKind.sift, false), (.localServer, true)] {
+        let defaults = try #require(UserDefaults(suiteName: "sift.tests.\(UUID().uuidString)"))
+        // Nothing listens on port 9. Registered, not saved, so the test leaves no preferences behind.
+        let settings = IntelligenceSettings(provider: provider, localServerURL: "http://127.0.0.1:9/v1", localModel: "test")
+        defaults.register(defaults: ["sift.intelligence.settings": try JSONEncoder().encode(settings)])
+        let outcome = try await makeEngine(in: folder, defaults: defaults).evaluate(rule: rule, url: invoice)
+        guard case .fits(let plan, let answeredBy, let fellBack) = outcome else {
+            Issue.record("\(provider): the invoice should match")
+            continue
+        }
+        #expect(fellBack == fellBackExpected, "\(provider), answered by \(answeredBy)")
+        #expect(plan.newName == "Acme Corp 2026-11-03.txt")
+    }
+}
+
+@MainActor @Test func rulesCanBeReordered() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("sift-rules-\(UUID().uuidString)", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let engine = try makeEngine(in: folder, defaults: UserDefaults(suiteName: "sift.tests.\(UUID().uuidString)")!)
     let first = engine.addRule(FolderRule(name: "A"))
     let second = engine.addRule(FolderRule(name: "B"))
     engine.moveRule(id: second.id, by: -1)

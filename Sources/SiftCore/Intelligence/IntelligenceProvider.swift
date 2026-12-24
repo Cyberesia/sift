@@ -147,9 +147,9 @@ public enum IntelligenceError: Error, LocalizedError, Equatable {
         switch self {
         case .notConfigured(let detail): detail
         case .unavailable(let detail): detail
-        case .badResponse(let detail): "The model's answer could not be read: \(detail)"
-        case .refused: "The model declined to read this file."
-        case .http(let status, let detail): "The model service answered \(status): \(detail)"
+        case .badResponse(let detail): tr("The model's answer could not be read: \(detail)", "La réponse du modèle est illisible : \(detail)")
+        case .refused: tr("The model declined to read this file.", "Le modèle a refusé de lire ce fichier.")
+        case .http(let status, let detail): tr("The model service answered \(status): \(detail)", "Le service du modèle a répondu \(status) : \(detail)")
         }
     }
 }

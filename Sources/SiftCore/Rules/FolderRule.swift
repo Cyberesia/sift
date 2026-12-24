@@ -155,8 +155,8 @@ public enum RuleCondition: Codable, Sendable, Hashable, Identifiable {
             }
         case .nameContains(let text): return tr("the name has “\(text)”", "le nom contient « \(text) »")
         case .nameExcludes(let text): return tr("the name lacks “\(text)”", "le nom ne contient pas « \(text) »")
-        case .largerThan(let bytes): return tr("it’s over ", "il dépasse ") + ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
-        case .smallerThan(let bytes): return tr("it’s under ", "il fait moins de ") + ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+        case .largerThan(let bytes): return tr("it’s over ", "il dépasse ") + bytes.fileSize
+        case .smallerThan(let bytes): return tr("it’s under ", "il fait moins de ") + bytes.fileSize
         }
     }
 

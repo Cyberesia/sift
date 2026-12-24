@@ -57,14 +57,14 @@ public struct AssistantWorkspaceView: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Text("Tell Sift what to do")
+                Text(tr("Tell Sift what to do", "Dites à Sift quoi faire"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(PrismTheme.textSecondary)
                 if let scopeLabel {
                     Button(action: onClearScope) {
                         HStack(spacing: 4) {
                             Image(systemName: "folder")
-                            Text("Only \(scopeLabel)")
+                            Text(tr("Only \(scopeLabel)", "Seulement \(scopeLabel)"))
                             Image(systemName: "xmark")
                         }
                         .font(.caption.weight(.medium))
@@ -73,7 +73,7 @@ public struct AssistantWorkspaceView: View {
                         .background(Capsule().fill(PrismTheme.accentSoft))
                     }
                     .buttonStyle(.plain)
-                    .help("Use the whole catalog again")
+                    .help(tr("Use the whole catalog again", "Revenir à tout le catalogue"))
                     .prismClickable()
                 }
                 Spacer()
@@ -87,8 +87,8 @@ public struct AssistantWorkspaceView: View {
                     "",
                     text: $text,
                     prompt: Text(composition == nil
-                        ? "For example: pictures with dogs, scan this Mac, or move videos into Videos"
-                        : "For example: only the jpg, or move these files into Photos")
+                        ? tr("For example: pictures with dogs, scan this Mac, or move videos into Videos", "Par exemple : les factures, scanner ce Mac, ou ranger les jpg dans Photos")
+                        : tr("For example: only the jpg, or move these files into Photos", "Par exemple : seulement les jpg, ou déplacer ces fichiers dans Photos"))
                         .foregroundStyle(PrismTheme.textTertiary),
                     axis: .vertical
                 )
@@ -105,7 +105,7 @@ public struct AssistantWorkspaceView: View {
                             .foregroundStyle(PrismTheme.textTertiary)
                     }
                     .buttonStyle(.plain)
-                    .help("Clear (Esc)")
+                    .help(tr("Clear (Esc)", "Effacer (Échap)"))
                     .prismClickable()
                 }
             }
@@ -127,7 +127,7 @@ public struct AssistantWorkspaceView: View {
         .onExitCommand(perform: onClear)
         .task { focused = true }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Sift command field")
+        .accessibilityLabel(tr("Sift command field", "Champ de commande de Sift"))
     }
 
     @ViewBuilder
@@ -137,7 +137,7 @@ public struct AssistantWorkspaceView: View {
             suggestions
         case .choose(let first, let second):
             VStack(alignment: .leading, spacing: 9) {
-                Text("Did you mean…")
+                Text(tr("Did you mean…", "Vouliez-vous dire…"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(PrismTheme.textSecondary)
                 HStack {
@@ -155,8 +155,8 @@ public struct AssistantWorkspaceView: View {
     private var suggestions: some View {
         VStack(alignment: .leading, spacing: 9) {
             Text(text.isEmpty
-                 ? "Ask for files by what they show, or say how to organize them"
-                 : "Sift is not sure what “\(text)” should do. Keep typing, or pick one:")
+                 ? tr("Ask for files by what they show, or say how to organize them", "Demandez des fichiers par ce qu’ils montrent, ou dites comment les ranger")
+                 : tr("Sift is not sure what “\(text)” should do. Keep typing, or pick one:", "Sift n’est pas sûr de ce que « \(text) » doit faire. Continuez d’écrire, ou choisissez :"))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.textSecondary)
             FlowLayout(spacing: 7) {
@@ -191,11 +191,11 @@ public struct AssistantWorkspaceView: View {
                 Label(intent.title, systemImage: intent.icon)
                     .font(.headline)
                 Spacer()
-                Text(result.engine == "jev" ? "Jev" : "On-device")
+                Text(result.engine == "jev" ? "Jev" : tr("On-device", "Sur ce Mac"))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(PrismTheme.textTertiary)
                 if ghost {
-                    Text("Preview")
+                    Text(tr("Preview", "Aperçu"))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(PrismTheme.accent)
                 }
@@ -211,17 +211,17 @@ public struct AssistantWorkspaceView: View {
             case .organizeByType, .organizeByDate, .organizeByContent:
                 planCard(intent)
             case .leaveInPlace:
-                Label("Files stay exactly where they are.", systemImage: "hand.raised")
+                Label(tr("Files stay exactly where they are.", "Les fichiers restent exactement où ils sont."), systemImage: "hand.raised")
                     .font(.subheadline)
             case .review:
-                Label("Open uncertain suggestions, duplicates, and face groups.", systemImage: "checklist")
+                Label(tr("Open uncertain suggestions, duplicates, and face groups.", "Ouvrir les suggestions incertaines, les doublons et les groupes de visages."), systemImage: "checklist")
                     .font(.subheadline)
             case .none:
                 EmptyView()
             }
 
             HStack {
-                Text("Esc to clear")
+                Text(tr("Esc to clear", "Échap pour effacer"))
                     .font(.caption)
                     .foregroundStyle(PrismTheme.textTertiary)
                 Spacer()
@@ -238,14 +238,7 @@ public struct AssistantWorkspaceView: View {
         .opacity(ghost && intent != .find ? 0.67 : 1)
     }
 
-    private var findSubject: String {
-        let kinds = command.kinds
-        if kinds == [.image] { return "photos" }
-        if kinds == [.video] { return "videos" }
-        if kinds == [.audio] { return "audio files" }
-        if kinds == [.document] { return "documents" }
-        return "files"
-    }
+    private var findSubject: FindSubject { FindSubject(command.kinds) }
 
     @ViewBuilder
     private var findCard: some View {
@@ -254,24 +247,24 @@ public struct AssistantWorkspaceView: View {
         VStack(alignment: .leading, spacing: 10) {
             Group {
                 if query.isEmpty {
-                    Text("Say what the \(findSubject) show, contain, or are called. For example: dogs, beach, invoice.")
+                    Text(tr("Say what the \(findSubject.many) show, contain, or are called. For example: dogs, beach, invoice.", "Dites ce que les \(findSubject.many) montrent ou contiennent, ou leur nom. Par exemple : facture, contrat, montgolfière."))
                 } else if find == nil || (find?.searching == true && find?.hits.isEmpty == true) {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
-                        Text("Looking through \(searched) \(findSubject) for “\(query)”…")
+                        Text(tr("Looking through \(searched.grouped) \(findSubject.many) for “\(query)”…", "Recherche de « \(query) » dans \(searched.grouped) \(findSubject.counted(searched))…"))
                     }
                 } else if let find {
                     switch find.match {
                     case .labeled:
-                        Text("\(find.labeledCount) of \(searched) \(findSubject) match “\(query)”.")
+                        Text(tr("\(find.labeledCount.grouped) of \(searched.grouped) \(findSubject.many) match “\(query)”.", "\(find.labeledCount.grouped) \(findSubject.counted(find.labeledCount)) sur \(searched.grouped) \(frPlural(find.labeledCount, "correspond", "correspondent")) à « \(query) »."))
                             .fontWeight(.semibold)
                     case .lookalike:
-                        Text("No \(singular(findSubject)) is labeled “\(query)”. These are the closest-looking ones.")
+                        Text(findSubject.noneLabeled(query))
                             .fontWeight(.semibold)
                     case .nothing:
                         Text(searched == 0
-                             ? "The catalog has no \(findSubject) yet, so there is nothing to search."
-                             : "Nothing among \(searched) \(findSubject) matches “\(query)”.")
+                             ? tr("The catalog has no \(findSubject.many) yet, so there is nothing to search.", "Le catalogue n’a pas encore de \(findSubject.many) : il n’y a rien à chercher.")
+                             : tr("Nothing among \(searched.grouped) \(findSubject.many) matches “\(query)”.", "Rien ne correspond à « \(query) » parmi \(searched.grouped) \(findSubject.counted(searched))."))
                             .fontWeight(.semibold)
                     }
                 }
@@ -307,15 +300,15 @@ public struct AssistantWorkspaceView: View {
     private func findGuidance(_ find: AssistantFindResult) -> String {
         switch find.match {
         case .labeled:
-            return "Click a picture to open it, or show every match in the Library."
+            return tr("Click a picture to open it, or show every match in the Library.", "Cliquez une image pour l’ouvrir, ou affichez tous les résultats dans la Bibliothèque.")
         case .lookalike:
-            return "Sift did not recognize “\(find.query)” with certainty. Check them in the Library, try another word, or scan more folders."
+            return tr("Sift did not recognize “\(find.query)” with certainty. Check them in the Library, try another word, or scan more folders.", "Sift n’a pas reconnu « \(find.query) » avec certitude. Vérifiez-les dans la Bibliothèque, essayez un autre mot, ou scannez d’autres dossiers.")
         case .nothing where find.searchedCount == 0:
-            return "Scan a folder or this Mac first. Files stay where they are."
+            return tr("Scan a folder or this Mac first. Files stay where they are.", "Scannez d’abord un dossier ou ce Mac. Les fichiers restent où ils sont.")
         case .nothing:
             return find.visualSearchReady
-                ? "Try another word, or scan more folders where these could be."
-                : "Visual search is still loading, so only labels, text, and names were read. Try again in a moment, or scan more folders."
+                ? tr("Try another word, or scan more folders where these could be.", "Essayez un autre mot, ou scannez d’autres dossiers. Pour décrire une photo, un mot anglais marche mieux : dog, beach.")
+                : tr("Visual search is still loading, so only labels, text, and names were read. Try again in a moment, or scan more folders.", "La recherche visuelle se charge encore : seuls les labels, le texte et les noms ont été lus. Réessayez dans un instant, ou scannez d’autres dossiers.")
         }
     }
 
@@ -323,39 +316,29 @@ public struct AssistantWorkspaceView: View {
     private var findActions: some View {
         let hasHits = !(find?.hits.isEmpty ?? true)
         if !hasHits, find?.searching == false {
-            Button("Scan more folders ↵", action: onScanMore)
+            Button(tr("Scan more folders ↵", "Scanner d’autres dossiers ↵"), action: onScanMore)
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
                 .prismClickable()
         } else {
-            Button("Scan more folders", action: onScanMore)
+            Button(tr("Scan more folders", "Scanner d’autres dossiers"), action: onScanMore)
                 .buttonStyle(.bordered)
                 .prismClickable()
-            Button(find?.match == .lookalike ? "Check them in Library ↵" : "Show all in Library ↵", action: onSubmit)
+            Button(find?.match == .lookalike ? tr("Check them in Library ↵", "Les vérifier dans la Bibliothèque ↵") : tr("Show all in Library ↵", "Tout afficher dans la Bibliothèque ↵"), action: onSubmit)
                 .buttonStyle(.borderedProminent)
                 .disabled(!hasHits)
                 .prismClickable()
         }
     }
 
-    private func singular(_ subject: String) -> String {
-        switch subject {
-        case "photos": "photo"
-        case "videos": "video"
-        case "audio files": "audio file"
-        case "documents": "document"
-        default: "file"
-        }
-    }
-
     private var scanCard: some View {
         VStack(alignment: .leading, spacing: 7) {
             Label(
-                command.scansWholeMac ? "Home folders and connected disks" : "Choose the folders or disks to catalog",
+                command.scansWholeMac ? tr("Home folders and connected disks", "Dossiers personnels et disques connectés") : tr("Choose the folders or disks to catalog", "Choisissez les dossiers ou les disques à cataloguer"),
                 systemImage: command.scansWholeMac ? "internaldrive" : "folder.badge.plus"
             )
             .font(.subheadline.weight(.medium))
-            Text("Sift catalogs files in place. Nothing is moved or copied.")
+            Text(tr("Sift catalogs files in place. Nothing is moved or copied.", "Sift catalogue les fichiers sur place. Rien n’est déplacé ni copié."))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.textSecondary)
         }
@@ -369,7 +352,7 @@ public struct AssistantWorkspaceView: View {
             }
             FlowLayout(spacing: 6) {
                 ForEach(sliceExtensions, id: \.name) { item in
-                    Text("\(item.name) \(item.count)")
+                    Text(item.count > 0 ? "\(item.name) \(item.count.grouped)" : item.name)
                         .font(.caption.monospaced())
                         .strikethrough(item.excluded)
                         .foregroundStyle(item.excluded ? PrismTheme.textTertiary : PrismTheme.textPrimary)
@@ -378,7 +361,7 @@ public struct AssistantWorkspaceView: View {
                         .background(Capsule().fill(item.excluded ? PrismTheme.wash.opacity(0.04) : PrismTheme.accentSoft))
                 }
             }
-            Text("This changes only the current selection. Files already in the catalog stay.")
+            Text(tr("This changes only the current selection. Files already in the catalog stay.", "Cela ne change que la sélection en cours. Les fichiers déjà au catalogue restent."))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.textSecondary)
         }
@@ -389,9 +372,9 @@ public struct AssistantWorkspaceView: View {
         let held = preview.filter(\.blocked)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 14) {
-                Label("\(ready.count) ready", systemImage: "checkmark.circle")
+                Label(tr("\(ready.count.grouped) ready", "\(ready.count.grouped) \(frPlural(ready.count, "prêt", "prêts"))"), systemImage: "checkmark.circle")
                     .foregroundStyle(PrismTheme.textPrimary)
-                Label("\(held.count) held", systemImage: "pause.circle")
+                Label(tr("\(held.count.grouped) held", "\(held.count.grouped) \(frPlural(held.count, "retenu", "retenus"))"), systemImage: "pause.circle")
                     .foregroundStyle(PrismTheme.textSecondary)
             }
             .font(.subheadline.weight(.semibold))
@@ -412,24 +395,24 @@ public struct AssistantWorkspaceView: View {
                 .font(.caption)
             }
             if ready.count > 4 {
-                Text("+ \(ready.count - 4) more")
+                Text(tr("+ \((ready.count - 4).grouped) more", "+ \((ready.count - 4).grouped) \(frPlural(ready.count - 4, "autre", "autres"))"))
                     .font(.caption)
                     .foregroundStyle(PrismTheme.textSecondary)
             }
-            if intent == .organizeByContent, held.contains(where: { $0.blockReason == "Content evidence is not ready" }) {
-                Text("Files without complete content evidence stay in review.")
+            if intent == .organizeByContent, held.contains(where: { $0.blockReason == OrganizePlanner.contentNotReadyReason }) {
+                Text(tr("Files without complete content evidence stay in review.", "Les fichiers dont le contenu n’a pas encore été lu restent à revoir."))
                     .font(.caption)
                     .foregroundStyle(PrismTheme.textSecondary)
             }
             HStack(spacing: 6) {
                 stepBadge(1, "Destination", active: false)
                 Image(systemName: "chevron.right").foregroundStyle(PrismTheme.textTertiary)
-                stepBadge(2, "Move or Copy", active: false)
+                stepBadge(2, tr("Move or Copy", "Déplacer ou copier"), active: false)
                 Image(systemName: "chevron.right").foregroundStyle(PrismTheme.textTertiary)
-                stepBadge(3, "Review and file", active: false)
+                stepBadge(3, tr("Review and file", "Revoir et ranger"), active: false)
             }
             .font(.caption)
-            Text("Enter opens these three steps on the Organize page, with this plan loaded. Nothing moves until step 3.")
+            Text(tr("Enter opens these three steps on the Organize page, with this plan loaded. Nothing moves until step 3.", "Entrée ouvre ces trois étapes dans Organiser, avec ce plan chargé. Rien ne bouge avant l’étape 3."))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.textSecondary)
         }
@@ -456,22 +439,67 @@ public struct AssistantWorkspaceView: View {
             return names.map { ($0, 0, command.excluded.contains($0)) }
         }
         return all.map { item in
-            (item.fileExtension.isEmpty ? "no ext." : item.fileExtension, item.count, command.excluded.contains(item.fileExtension))
+            (item.fileExtension.isEmpty ? tr("no ext.", "sans ext.") : item.fileExtension, item.count, command.excluded.contains(item.fileExtension))
         }
+    }
+}
+
+/// What a search is about. French needs the gender and the number of the word, English only the number.
+private enum FindSubject {
+    case photos, videos, audio, documents, files
+
+    init(_ kinds: Set<MediaKind>) {
+        switch kinds {
+        case [.image]: self = .photos
+        case [.video]: self = .videos
+        case [.audio]: self = .audio
+        case [.document]: self = .documents
+        default: self = .files
+        }
+    }
+
+    var one: String {
+        switch self {
+        case .photos: "photo"
+        case .videos: tr("video", "vidéo")
+        case .audio: tr("audio file", "fichier audio")
+        case .documents: "document"
+        case .files: tr("file", "fichier")
+        }
+    }
+
+    var many: String {
+        switch self {
+        case .photos: "photos"
+        case .videos: tr("videos", "vidéos")
+        case .audio: tr("audio files", "fichiers audio")
+        case .documents: "documents"
+        case .files: tr("files", "fichiers")
+        }
+    }
+
+    func counted(_ count: Int) -> String { frPlural(count, one, many) }
+
+    func noneLabeled(_ query: String) -> String {
+        let french = switch self {
+        case .photos, .videos: "Aucune \(one) n’est étiquetée « \(query) ». Voici les plus ressemblantes."
+        case .audio, .documents, .files: "Aucun \(one) n’est étiqueté « \(query) ». Voici les plus ressemblants."
+        }
+        return tr("No \(one) is labeled “\(query)”. These are the closest-looking ones.", french)
     }
 }
 
 private extension AssistantIntent {
     var title: String {
         switch self {
-        case .find: "Find in catalog"
-        case .scan: "Add files to the catalog"
-        case .slice: "Choose catalog files"
-        case .organizeByType: "Organize by type"
-        case .organizeByDate: "Organize by date"
-        case .organizeByContent: "Organize by content"
-        case .leaveInPlace: "Leave files in place"
-        case .review: "Review first"
+        case .find: tr("Find in catalog", "Chercher dans le catalogue")
+        case .scan: tr("Add files to the catalog", "Ajouter au catalogue")
+        case .slice: tr("Choose catalog files", "Choisir des fichiers du catalogue")
+        case .organizeByType: tr("Organize by type", "Ranger par type")
+        case .organizeByDate: tr("Organize by date", "Ranger par date")
+        case .organizeByContent: tr("Organize by content", "Ranger par contenu")
+        case .leaveInPlace: tr("Leave files in place", "Laisser les fichiers en place")
+        case .review: tr("Review first", "Revoir d’abord")
         case .none: "Sift"
         }
     }
@@ -492,13 +520,13 @@ private extension AssistantIntent {
 
     var actionTitle: String {
         switch self {
-        case .find: "Show all in Library ↵"
-        case .scan: "Choose and scan ↵"
-        case .slice: "Show these files ↵"
-        case .organizeByType, .organizeByDate, .organizeByContent: "Continue in Organize ↵"
-        case .leaveInPlace: "Keep files here ↵"
-        case .review: "Open review ↵"
-        case .none: "Continue ↵"
+        case .find: tr("Show all in Library ↵", "Tout afficher dans la Bibliothèque ↵")
+        case .scan: tr("Choose and scan ↵", "Choisir et scanner ↵")
+        case .slice: tr("Show these files ↵", "Afficher ces fichiers ↵")
+        case .organizeByType, .organizeByDate, .organizeByContent: tr("Continue in Organize ↵", "Continuer dans Organiser ↵")
+        case .leaveInPlace: tr("Keep files here ↵", "Laisser les fichiers ici ↵")
+        case .review: tr("Open review ↵", "Ouvrir la revue ↵")
+        case .none: tr("Continue ↵", "Continuer ↵")
         }
     }
 }

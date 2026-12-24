@@ -81,12 +81,12 @@ public struct ReorganizeWorkspaceView: View {
 
     private var selectionLabel: String {
         if batchSelectionCount > 0 {
-            return "\(batchSelectionCount) selected in Library (⌘-click)"
+            return tr("\(batchSelectionCount) selected in Library (⌘-click)", frPlural(batchSelectionCount, "l’élément sélectionné", "les \(batchSelectionCount) éléments sélectionnés"))
         }
         if hasSelectedAsset {
-            return "1 item selected"
+            return tr("1 item selected", "l’élément sélectionné")
         }
-        return "Select items in Library (⌘-click) or pick one asset"
+        return tr("Select items in Library (⌘-click) or pick one asset", "la sélection")
     }
 
     private var readyCount: Int {
@@ -98,16 +98,16 @@ public struct ReorganizeWorkspaceView: View {
     }
 
     private var approveTitle: String {
-        let name = activeDestinationName.isEmpty ? "the folder" : activeDestinationName
+        let name = activeDestinationName.isEmpty ? tr("the folder", "le dossier") : activeDestinationName
         if let blocker { return blocker.instruction }
-        guard readyCount > 0 else { return "Nothing new to file" }
+        guard readyCount > 0 else { return tr("Nothing new to file", "Rien de nouveau à ranger") }
         switch transferMode {
         case .move:
-            return "Move \(readyCount) files into \(name)"
+            return tr("Move \(readyCount.grouped) files into \(name)", "Déplacer \(readyCount.grouped) \(frPlural(readyCount, "fichier", "fichiers")) dans \(name)")
         case .copy:
-            return "Copy \(readyCount) files into \(name)"
+            return tr("Copy \(readyCount.grouped) files into \(name)", "Copier \(readyCount.grouped) \(frPlural(readyCount, "fichier", "fichiers")) dans \(name)")
         case .copyThenConfirmDelete:
-            return "Copy \(readyCount) files into \(name), then ask"
+            return tr("Copy \(readyCount.grouped) files into \(name), then ask", "Copier \(readyCount.grouped) \(frPlural(readyCount, "fichier", "fichiers")) dans \(name), puis demander")
         }
     }
 
@@ -115,14 +115,14 @@ public struct ReorganizeWorkspaceView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Organize")
+                    Text(tr("Organize", "Organiser"))
                         .font(.title2.weight(.semibold))
-                    Text("Three steps. Nothing is moved or copied until you press the button at the end.")
+                    Text(tr("Three steps. Nothing is moved or copied until you press the button at the end.", "Trois étapes. Rien n’est déplacé ni copié avant que vous appuyiez sur le bouton de la fin."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
 
-                stepHeader("1", "Where should the files go?")
+                stepHeader("1", tr("Where should the files go?", "Où doivent aller les fichiers ?"))
                 DestinationsPanel(
                     destinations: destinations,
                     activeDestinationID: activeDestinationID,
@@ -131,22 +131,22 @@ public struct ReorganizeWorkspaceView: View {
                     onAdd: onAddDestination
                 )
                 if activeDestinationName.isEmpty {
-                    Text("Add a folder. Files will go inside it, not in the folder above.")
+                    Text(tr("Add a folder. Files will go inside it, not in the folder above.", "Ajoutez un dossier. Les fichiers iront dedans, pas dans le dossier du dessus."))
                         .font(.caption)
                         .foregroundStyle(.orange)
                 } else {
                     Text(destinationPath.isEmpty
-                         ? "Inside “\(activeDestinationName)”."
-                         : "Inside “\(activeDestinationName)” — \(destinationPath)")
+                         ? tr("Inside “\(activeDestinationName)”.", "Dans « \(activeDestinationName) ».")
+                         : tr("Inside “\(activeDestinationName)” — \(destinationPath)", "Dans « \(activeDestinationName) » — \(destinationPath)"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
 
-                stepHeader("2", "What should happen to the originals?")
+                stepHeader("2", tr("What should happen to the originals?", "Que doit-il arriver aux originaux ?"))
                 Text(transferChoiceConfirmed
                      ? transferMode.stepDetail
-                     : "Pick one. Copy is not assumed.")
+                     : tr("Pick one. Copy is not assumed.", "Choisissez une carte. Rien n’est choisi d’avance."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack(spacing: 10) {
@@ -155,7 +155,7 @@ public struct ReorganizeWorkspaceView: View {
                     }
                 }
 
-                stepHeader("3", "Review, then file")
+                stepHeader("3", tr("Review, then file", "Revoir, puis ranger"))
                 if !filingNote.isEmpty {
                     Text(filingNote)
                         .font(.subheadline)
@@ -163,25 +163,25 @@ public struct ReorganizeWorkspaceView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(planItems.isEmpty
-                     ? "Review the list before anything changes."
-                     : "\(readyCount) waiting · \(heldCount) left as they are.")
+                     ? tr("Review the list before anything changes.", "Revoyez la liste avant que quoi que ce soit ne change.")
+                     : tr("\(readyCount.grouped) waiting · \(heldCount.grouped) left as they are.", "\(readyCount.grouped) en attente · \(heldCount.grouped) \(frPlural(heldCount, "laissé", "laissés")) en place."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if readyCount > 0 {
                     inlinePlan
                 }
                 if !ruleSuggestions.isEmpty {
-                    Text("\(ruleSuggestions.count) inbox items match a rule you already saved.")
+                    Text(tr("\(ruleSuggestions.count.grouped) inbox items match a rule you already saved.", "\(ruleSuggestions.count.grouped) \(frPlural(ruleSuggestions.count, "élément de l’Inbox correspond", "éléments de l’Inbox correspondent")) à une règle déjà enregistrée."))
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }
                 HStack(spacing: 10) {
-                    Button("Review the list", action: onPreviewPlan)
+                    Button(tr("Review the list", "Revoir la liste"), action: onPreviewPlan)
                         .prismClickable()
                     Button(approveTitle) {
                         confirm = SiftConfirm(
-                            title: "Change these files?",
-                            message: "\(approveTitle). Nothing else is touched. A recent transfer can be undone from Settings while the file is still at the destination.",
+                            title: tr("Change these files?", "Changer ces fichiers ?"),
+                            message: tr("\(approveTitle). Nothing else is touched. A recent transfer can be undone from Settings while the file is still at the destination.", "\(approveTitle). Rien d’autre n’est touché. Un transfert récent peut s’annuler dans les Réglages tant que le fichier est encore dans la destination."),
                             confirmTitle: approveTitle,
                             destructive: transferMode == .move
                         ) {
@@ -194,7 +194,7 @@ public struct ReorganizeWorkspaceView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Or place only the files you selected")
+                    Text(tr("Or place only the files you selected", "Ou ne placer que les fichiers sélectionnés"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                     Text(selectionCaption)
@@ -208,11 +208,11 @@ public struct ReorganizeWorkspaceView: View {
                 }
 
                 HStack {
-                    Text("\(pendingCount) files in the catalog")
+                    Text(tr("\(pendingCount.grouped) files in the catalog", "\(pendingCount.grouped) \(frPlural(pendingCount, "fichier", "fichiers")) au catalogue"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("Find more files", action: onStartDiscover)
+                    Button(tr("Find more files", "Trouver d’autres fichiers"), action: onStartDiscover)
                         .buttonStyle(.bordered)
                         .prismClickable()
                 }
@@ -225,16 +225,18 @@ public struct ReorganizeWorkspaceView: View {
 
     private var selectionCaption: String {
         guard transferChoiceConfirmed else {
-            return "Choose move or copy above before placing a selection."
+            return tr("Choose move or copy above before placing a selection.", "Choisissez déplacer ou copier ci-dessus avant de placer une sélection.")
         }
         if activeDestinationName.isEmpty {
-            return "Choose a destination folder first."
+            return tr("Choose a destination folder first.", "Choisissez d’abord un dossier de destination.")
         }
-        let verb = transferMode == .move ? "Move" : "Copy"
+        let moves = transferMode == .move
+        let verb = moves ? tr("Move", "Déplacer") : tr("Copy", "Copier")
         if !canTransfer {
-            return "Select files in Library, then \(verb.lowercased()) them into a folder inside “\(activeDestinationName)”."
+            return tr("Select files in Library, then \(verb.lowercased()) them into a folder inside “\(activeDestinationName)”.",
+                      "Sélectionnez des fichiers dans la Bibliothèque, puis \(moves ? "déplacez" : "copiez")-les dans un dossier de « \(activeDestinationName) ».")
         }
-        return "\(verb) \(selectionLabel) into “\(activeDestinationName)”."
+        return tr("\(verb) \(selectionLabel) into “\(activeDestinationName)”.", "\(verb) \(selectionLabel) dans « \(activeDestinationName) ».")
     }
 
     private func stepHeader(_ number: String, _ title: String) -> some View {
@@ -247,7 +249,7 @@ public struct ReorganizeWorkspaceView: View {
             Text(title)
                 .font(.headline)
             if blocker?.step == Int(number) {
-                Text("Next")
+                Text(tr("Next", "À faire"))
                     .font(.caption2.weight(.bold))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
@@ -273,7 +275,7 @@ public struct ReorganizeWorkspaceView: View {
                 .font(.caption)
             }
             if readyCount > 5 {
-                Text("+ \(readyCount - 5) more in Review the list")
+                Text(tr("+ \((readyCount - 5).grouped) more in Review the list", "+ \((readyCount - 5).grouped) \(frPlural(readyCount - 5, "autre", "autres")) dans Revoir la liste"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -318,12 +320,12 @@ public struct ReorganizeWorkspaceView: View {
         action: @escaping () -> Void
     ) -> some View {
         let enabled = canTransfer && transferChoiceConfirmed
-        let verb = transferMode == .move ? "Move" : "Copy"
+        let verb = transferMode == .move ? tr("Move", "Déplacer") : tr("Copy", "Copier")
         return Button {
             confirm = SiftConfirm(
-                title: "\(verb) the selected files?",
-                message: "\(verb) the selection into \(bucket), inside \(activeDestinationName). Other files stay where they are.",
-                confirmTitle: "\(verb) into \(bucket)",
+                title: tr("\(verb) the selected files?", "\(verb) les fichiers sélectionnés ?"),
+                message: tr("\(verb) the selection into \(bucket), inside \(activeDestinationName). Other files stay where they are.", "\(verb) la sélection dans \(bucket), à l’intérieur de \(activeDestinationName). Les autres fichiers restent où ils sont."),
+                confirmTitle: tr("\(verb) into \(bucket)", "\(verb) dans \(bucket)"),
                 destructive: transferMode == .move,
                 run: action
             )
@@ -333,7 +335,7 @@ public struct ReorganizeWorkspaceView: View {
                     .font(.title)
                 Text(title)
                     .font(.headline)
-                Text(activeDestinationName.isEmpty ? "Choose a folder first" : "\(verb) into \(bucket)")
+                Text(activeDestinationName.isEmpty ? tr("Choose a folder first", "Choisissez d’abord un dossier") : tr("\(verb) into \(bucket)", "\(verb) dans \(bucket)"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

@@ -19,6 +19,11 @@ public struct MediaAssetSummary: Sendable, Identifiable, Hashable {
     /// When this file entered the catalog.
     public let addedAt: Date
 
+    /// Items from the photo library are stored under one English name in every language. Only the screen translates it.
+    public var shownSourceLabel: String {
+        sourceLabel == "Photos Library" ? tr("Photos Library", "Photothèque") : sourceLabel
+    }
+
     public init(record: MediaAssetRecord, personDisplayName: String? = nil) {
         self.id = record.id
         self.fileName = record.fileURL.lastPathComponent
@@ -45,5 +50,12 @@ public enum GalleryDateLabel {
     public static func added(_ date: Date) -> String {
         let day = date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: SiftLanguage.locale))
         return tr("Added \(day)", "Ajouté le \(day)")
+    }
+
+    /// The day alone, "24 déc. 2026" then "24/12/2026", for cards too narrow for the whole label.
+    public static func shorter(_ date: Date) -> [String] {
+        [Date.FormatStyle.DateStyle.abbreviated, .numeric].map {
+            date.formatted(Date.FormatStyle(date: $0, time: .omitted, locale: SiftLanguage.locale))
+        }
     }
 }

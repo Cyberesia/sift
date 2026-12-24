@@ -47,9 +47,9 @@ public enum BookmarkStoreError: Error, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .bookmarkCreationFailed: "Could not create security-scoped bookmark."
-        case .accessDenied: "Folder access was denied."
-        case .staleBookmark: "Folder bookmark is no longer valid."
+        case .bookmarkCreationFailed: tr("Could not create security-scoped bookmark.", "Impossible d’enregistrer l’accès à ce dossier.")
+        case .accessDenied: tr("Folder access was denied.", "L’accès au dossier a été refusé.")
+        case .staleBookmark: tr("Folder bookmark is no longer valid.", "L’accès enregistré à ce dossier n’est plus valable.")
         }
     }
 }
@@ -222,7 +222,7 @@ public final class BookmarkStore: ObservableObject {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
-        panel.message = message ?? "Choose a folder to collect photos and videos"
+        panel.message = message ?? tr("Choose a folder to collect photos and videos", "Choisissez un dossier de photos et de vidéos")
         if let prompt { panel.prompt = prompt }
         if let directory { panel.directoryURL = directory }
         let response = await panel.begin()
@@ -236,8 +236,8 @@ public final class BookmarkStore: ObservableObject {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
-        panel.message = "Choose folders or volumes to catalog. Nothing is moved."
-        panel.prompt = "Choose"
+        panel.message = tr("Choose folders or volumes to catalog. Nothing is moved.", "Choisissez les dossiers ou les disques à cataloguer. Rien n’est déplacé.")
+        panel.prompt = tr("Choose", "Choisir")
         let response = await panel.begin()
         guard response == .OK else { return [] }
         return panel.urls
@@ -250,8 +250,8 @@ public final class BookmarkStore: ObservableObject {
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = canCreate
-        panel.message = "Choose where to organize your media"
-        panel.prompt = "Choose"
+        panel.message = tr("Choose where to organize your media", "Choisissez où ranger vos médias")
+        panel.prompt = tr("Choose", "Choisir")
         let response = await panel.begin()
         guard response == .OK, let url = panel.url else { return nil }
         return url

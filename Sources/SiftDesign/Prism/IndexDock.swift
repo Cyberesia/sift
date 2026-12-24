@@ -122,7 +122,7 @@ public struct IndexDock: View {
                     VStack(alignment: .trailing, spacing: 1) {
                         Text("\(assetCount)")
                             .font(.caption.weight(.bold).monospacedDigit())
-                        Text(tr("\(analyzedCount) read", "\(analyzedCount) lus"))
+                        Text(tr("\(analyzedCount) read", "\(analyzedCount) \(frPlural(analyzedCount, "lu", "lus"))"))
                             .font(.caption2)
                             .foregroundStyle(PrismTheme.textTertiary)
                     }
@@ -175,7 +175,7 @@ public struct IndexDock: View {
                             confirm = SiftConfirm(
                                 title: tr("Cancel this phase?", "Annuler cette phase ?"),
                                 message: tr("This phase stops. Files already cataloged remain available.", "Cette phase s’arrête. Les fichiers déjà au catalogue restent disponibles."),
-                                confirmTitle: tr("Cancel phase", "Annuler la phase"),
+                                confirmTitle: tr("Cancel phase", "Oui, arrêter la phase"),
                                 destructive: false,
                                 run: onCancel
                             )
@@ -372,7 +372,7 @@ public struct IndexDock: View {
         case .idle:
             return sourceFolderCount > 0 ? tr("Ready to rescan", "Prêt à rescanner") : tr("Ready to add sources", "Prêt à ajouter des sources")
         case .scanning(let folder, let count):
-            return tr("Scanning \(folder) · \(count) files", "Scan de \(folder) · \(count) fichiers")
+            return tr("Scanning \(folder) · \(count) files", "Scan de \(folder) · \(count) \(frPlural(count, "fichier", "fichiers"))")
         case .thumbnailing(let current, let total, _):
             return tr("Previews \(current) / \(total)", "Aperçus \(current) / \(total)")
         case .analyzing(let current, let total, _):
@@ -403,7 +403,7 @@ public struct IndexDock: View {
         switch phase {
         case .idle:
             if sourceFolderCount > 0 {
-                return tr("Use + to add another source, ↻ to rescan \(sourceFolderCount) folder(s)", "+ ajoute une source, ↻ rescanne \(sourceFolderCount) dossier(s)")
+                return tr("Use + to add another source, ↻ to rescan \(sourceFolderCount) folder(s)", "+ ajoute une source, ↻ rescanne \(sourceFolderCount) \(frPlural(sourceFolderCount, "dossier", "dossiers"))")
             }
             return tr("Use + to add your first source folder", "+ ajoute votre premier dossier")
         case .failed(let message): return tr("\(message) — Continue or Reset AI below", "\(message) — Continuer ou Effacer les tags IA ci-dessous")
@@ -412,10 +412,10 @@ public struct IndexDock: View {
         case .cancelled: return tr("Indexing was cancelled — Continue or Reset AI below", "Indexation annulée — Continuer ou Effacer les tags IA ci-dessous")
         case .complete:
             if pendingAnalysisCount > 0 {
-                return tr("\(pendingAnalysisCount) items still need AI tagging", "\(pendingAnalysisCount) éléments restent à étiqueter")
+                return tr("\(pendingAnalysisCount) items still need AI tagging", "\(pendingAnalysisCount) \(frPlural(pendingAnalysisCount, "élément reste", "éléments restent")) à étiqueter")
             }
             if inboxCount > 0 {
-                return tr("\(inboxCount) items still at source — open Inbox in Library", "\(inboxCount) éléments encore à la source — ouvrez Inbox dans la bibliothèque")
+                return tr("\(inboxCount) items still at source — open Inbox in Library", "\(inboxCount) \(frPlural(inboxCount, "élément", "éléments")) encore à la source — ouvrez Inbox dans la bibliothèque")
             }
             return tr("All processing finished on-device", "Tout a été traité sur ce Mac")
         case .scanning: return scanDetail.isEmpty ? tr("Looking through the selected folders…", "Parcours des dossiers choisis…") : scanDetail

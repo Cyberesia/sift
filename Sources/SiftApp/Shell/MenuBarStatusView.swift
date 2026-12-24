@@ -18,10 +18,10 @@ struct MenuBarStatusView: View {
             Divider()
             Section {
                 let rulesOn = session.folderRules.enabledCount
-                Text(rulesOn == 0 ? tr("All rules paused", "Toutes les règles en pause") : tr("\(rulesOn) active rule(s) · read by \(session.intelligence.status.readerName)", "\(rulesOn) règle(s) active(s) · lu par \(session.intelligence.status.readerName)"))
+                Text(rulesOn == 0 ? tr("All rules paused", "Toutes les règles en pause") : tr("\(rulesOn) active rule(s) · read by \(session.intelligence.status.readerName)", "\(rulesOn) \(frPlural(rulesOn, "règle active", "règles actives")) · lu par \(session.intelligence.status.readerName)"))
                     .font(.caption)
                 if !session.folderRules.pending.isEmpty {
-                    Button(tr("Apply \(session.folderRules.pending.count) to review", "Appliquer les \(session.folderRules.pending.count) à valider")) {
+                    Button(tr("Apply \(session.folderRules.pending.count) to review", session.folderRules.pending.count == 1 ? "Appliquer le fichier à valider" : "Appliquer les \(session.folderRules.pending.count) à valider")) {
                         session.folderRules.filePending()
                     }
                     Button(tr("Open To review…", "Ouvrir À valider…")) {
@@ -31,23 +31,23 @@ struct MenuBarStatusView: View {
                 }
             }
             Divider()
-            Button("Open Sift") {
+            Button(tr("Open Sift", "Ouvrir Sift")) {
                 NSApp.activate(ignoringOtherApps: true)
             }
             if session.indexingCoordinator.showsTransportControls {
                 Button("Pause") { session.pauseIndexing() }
-                Button("Resume") { session.resumeIndexing() }
+                Button(tr("Resume", "Reprendre")) { session.resumeIndexing() }
                 Button("Stop") { session.stopIndexing() }
             } else if session.indexingCoordinator.showsRecoveryControls {
-                Button("Continue indexing") { session.continueIndexing() }
-                Button("Reset AI tags") { session.resetAIProcessing() }
-                Button("Clear status") { session.dismissIndexingStatus() }
+                Button(tr("Continue indexing", "Continuer l’indexation")) { session.continueIndexing() }
+                Button(tr("Reset AI tags", "Effacer les tags IA")) { session.resetAIProcessing() }
+                Button(tr("Clear status", "Effacer le message")) { session.dismissIndexingStatus() }
             }
             Divider()
             Button(tr("Settings…", "Réglages…")) {
                 session.openSettings()
             }
-            Button("Quit") {
+            Button(tr("Quit", "Quitter Sift")) {
                 NSApp.terminate(nil)
             }
         }

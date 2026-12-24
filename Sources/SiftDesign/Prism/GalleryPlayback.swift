@@ -212,18 +212,45 @@ public struct QuickLookPreview: NSViewRepresentable {
         self.url = url
     }
 
-    public func makeNSView(context: Context) -> QLPreviewView {
-        let view = QLPreviewView(frame: .zero, style: .normal) ?? QLPreviewView()
+    public func makeNSView(context: Context) -> OnScreenPreviewView {
+        let view = OnScreenPreviewView(frame: .zero, style: .normal) ?? OnScreenPreviewView()
         view.autostarts = true
-        view.previewItem = url as NSURL
+        // Left alone, the view closes itself when it leaves its window, and giving a closed view
+        // another file crashes the app. `dismantleNSView` closes it instead.
+        view.shouldCloseWithWindow = false
+        view.show(url)
         return view
     }
 
-    public func updateNSView(_ nsView: QLPreviewView, context: Context) {
-        let current = (nsView.previewItem as? NSURL)?.path
-        guard current != url.path else { return }
-        nsView.previewItem = url as NSURL
-        nsView.refreshPreviewItem()
+    public func updateNSView(_ nsView: OnScreenPreviewView, context: Context) {
+        nsView.show(url)
+    }
+
+    public static func dismantleNSView(_ nsView: OnScreenPreviewView, coordinator: ()) {
+        nsView.close()
+    }
+}
+
+/// Loads its file only once the view is in a window. While the floating card opens, SwiftUI builds
+/// this view hundreds of times just to measure it, and that many loads left Quick Look spinning.
+public final class OnScreenPreviewView: QLPreviewView {
+    private var url: URL?
+    private var loadedURL: URL?
+
+    func show(_ newURL: URL) {
+        url = newURL
+        loadIfOnScreen()
+    }
+
+    public override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        loadIfOnScreen()
+    }
+
+    private func loadIfOnScreen() {
+        guard window != nil, let url, url != loadedURL else { return }
+        loadedURL = url
+        previewItem = url as NSURL
     }
 }
 #endif
@@ -272,6 +299,7 @@ public struct GalleryInlinePreview: View {
                 Spacer()
                 #if os(macOS)
                 PrismAudioPlayer(url: asset.fileURL, showsTitle: true, title: asset.fileName)
+                    .environment(\.colorScheme, .dark) // Its panel is dark in light mode too.
                     .padding(12)
                     .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .padding(10)

@@ -57,13 +57,17 @@ public struct CatalogFilingSummary: Sendable, Equatable {
 
     public func line(folderName: String) -> String {
         guard hasSplit else { return "" }
-        let name = folderName.isEmpty ? "your folder" : folderName
+        let name = folderName.isEmpty ? tr("your folder", "votre dossier") : folderName
         if filedOutside > 0 {
-            return "\(filedOutside) files were placed next to “\(name)”, not inside it. \(stillAtOrigin) are still in the original folders."
+            return tr("\(filedOutside.grouped) files were placed next to “\(name)”, not inside it. \(stillAtOrigin.grouped) are still in the original folders.",
+                      "\(filedOutside.grouped) \(frPlural(filedOutside, "fichier a été placé", "fichiers ont été placés")) à côté de « \(name) », pas dedans. \(stillAtOrigin.grouped) \(frPlural(stillAtOrigin, "est", "sont")) encore dans les dossiers d’origine.")
         }
-        var parts = ["\(inDestination) already inside “\(name)”", "\(stillAtOrigin) still in the original folders"]
+        var parts = [
+            tr("\(inDestination.grouped) already inside “\(name)”", "\(inDestination.grouped) déjà dans « \(name) »"),
+            tr("\(stillAtOrigin.grouped) still in the original folders", "\(stillAtOrigin.grouped) encore dans les dossiers d’origine"),
+        ]
         if untouched > 0 {
-            parts.append("\(untouched) not filed yet")
+            parts.append(tr("\(untouched.grouped) not filed yet", "\(untouched.grouped) pas encore \(frPlural(untouched, "rangé", "rangés"))"))
         }
         return parts.joined(separator: " · ")
     }
@@ -135,6 +139,7 @@ public enum CatalogFilingClassifier {
 public enum ScanActivityCopy {
     public static func lookingFor(_ kinds: Set<MediaKind>) -> String {
         let names = MediaKind.allCases.filter { kinds.contains($0) }.map(noun)
+        if SiftLanguage.isFrench { return frenchLookingFor(names) }
         switch names.count {
         case 0: return "Looking through the selected folders…"
         case 1: return "Looking for \(names[0])…"
@@ -145,10 +150,16 @@ public enum ScanActivityCopy {
         }
     }
 
+    private static func frenchLookingFor(_ names: [String]) -> String {
+        guard let first = names.first, let last = names.last else { return "Parcours des dossiers choisis…" }
+        let list = names.count == 1 ? first : names.dropLast().joined(separator: ", ") + " et " + last
+        return first.hasPrefix("a") ? "Recherche d’\(list)…" : "Recherche de \(list)…"
+    }
+
     private static func noun(_ kind: MediaKind) -> String {
         switch kind {
         case .image: "photos"
-        case .video: "videos"
+        case .video: tr("videos", "vidéos")
         case .audio: "audio"
         case .document: "documents"
         }

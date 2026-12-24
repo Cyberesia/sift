@@ -11,9 +11,9 @@ public enum DestinationStoreError: Error, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .bookmarkCreationFailed: "Could not create security-scoped bookmark."
-        case .accessDenied: "Destination folder access was denied."
-        case .staleBookmark: "Destination bookmark is no longer valid."
+        case .bookmarkCreationFailed: tr("Could not create security-scoped bookmark.", "Impossible d’enregistrer l’accès à ce dossier.")
+        case .accessDenied: tr("Destination folder access was denied.", "L’accès au dossier de destination a été refusé.")
+        case .staleBookmark: tr("Destination bookmark is no longer valid.", "L’accès enregistré à la destination n’est plus valable.")
         }
     }
 }
@@ -218,8 +218,8 @@ public final class DestinationStore: ObservableObject {
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = true
-        panel.message = message ?? "Choose the folder files should go inside. Sift will not put them in the folder above it."
-        panel.prompt = "Use this folder"
+        panel.message = message ?? tr("Choose the folder files should go inside. Sift will not put them in the folder above it.", "Choisissez le dossier où les fichiers doivent aller. Sift ne les mettra pas dans le dossier du dessus.")
+        panel.prompt = tr("Use this folder", "Utiliser ce dossier")
         if let directory { panel.directoryURL = directory }
         let response = await panel.begin()
         guard response == .OK, let url = panel.url else { return nil }

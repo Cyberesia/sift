@@ -76,3 +76,39 @@ import Testing
     #expect(store.cloudOnlyCount == 0)
     #expect(try store.unanalyzedCount() == 2)
 }
+
+@MainActor
+private func finishedCoordinator(waitingForAI: Bool) async throws -> IndexingCoordinator {
+    let container = try ModelContainer(for: StratumSchema.schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: true)])
+    let store = MediaIndexStore(container: container)
+    if waitingForAI {
+        _ = try store.upsertDiscovered([DiscoveredMedia(
+            id: "file:/x/new.jpg", url: URL(fileURLWithPath: "/x/new.jpg"), kind: .image, sourceKind: .folder,
+            sourceLabel: "X", fileSize: 10, contentHash: "new", createdAt: nil, modifiedAt: nil, isCloudOnly: false
+        )])
+    }
+    let coordinator = IndexingCoordinator(store: store, bookmarkStore: BookmarkStore())
+    coordinator.finishedStatusDuration = .milliseconds(40)
+    await coordinator.runDiscoverPass(bookmarks: [], runAnalysis: false)
+    #expect(coordinator.phase == .complete)
+    return coordinator
+}
+
+@MainActor
+@Test func finishedMessageLeavesByItselfWhenNothingIsLeftToDo() async throws {
+    let coordinator = try await finishedCoordinator(waitingForAI: false)
+    for _ in 0..<200 where coordinator.phase != .idle { try await Task.sleep(for: .milliseconds(20)) }
+    #expect(coordinator.phase == .idle)
+    // One run, one announcement: going back to rest does not count as another one.
+    #expect(coordinator.finishedRuns == 1)
+    await coordinator.runDiscoverPass(bookmarks: [], runAnalysis: false)
+    #expect(coordinator.finishedRuns == 2)
+}
+
+@MainActor
+@Test func finishedMessageStaysWhileFilesWaitForAI() async throws {
+    let coordinator = try await finishedCoordinator(waitingForAI: true)
+    try await Task.sleep(for: .milliseconds(400))
+    #expect(coordinator.phase == .complete)
+    #expect(coordinator.showsRecoveryControls)
+}

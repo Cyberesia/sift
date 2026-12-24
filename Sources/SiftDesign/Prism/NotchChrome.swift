@@ -43,12 +43,12 @@ public final class NotchChrome: ObservableObject {
         switch item {
         case .index:
             if let progressFraction { return "\(Int(progressFraction * 100))%" }
-            return "Ready"
+            return tr("Ready", "Prêt")
         case .library: return "\(assetCount)"
-        case .garden: return "Space"
+        case .garden: return tr("Space", "Espace")
         case .sources: return "\(folderCount)"
         case .inbox: return "\(inboxCount)"
-        case .organize: return blockedPlanCount > 0 ? "\(blockedPlanCount) held" : "Plan"
+        case .organize: return blockedPlanCount > 0 ? tr("\(blockedPlanCount) held", "\(blockedPlanCount) \(frPlural(blockedPlanCount, "retenu", "retenus"))") : "Plan"
         case .review: return "\(suggestionCount)"
         case .duplicates: return "\(duplicateCount)"
         case .search: return searchActive ? "\(hits.count)" : "Mac"

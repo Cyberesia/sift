@@ -79,9 +79,9 @@ public struct DiscoveryWorkspaceView: View {
                             .foregroundStyle(PrismTheme.accentGradient)
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Find files on this Mac")
+                        Text(tr("Find files on this Mac", "Trouver des fichiers sur ce Mac"))
                             .font(.title2.weight(.bold))
-                        Text("Sift makes a catalog and leaves every file where it is. Moving or copying happens later, and only after you choose.")
+                        Text(tr("Sift makes a catalog and leaves every file where it is. Moving or copying happens later, and only after you choose.", "Sift fait un catalogue et laisse chaque fichier où il est. Déplacer ou copier vient plus tard, et seulement après votre choix."))
                             .font(.subheadline)
                             .foregroundStyle(PrismTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -97,15 +97,15 @@ public struct DiscoveryWorkspaceView: View {
 
                 HStack(spacing: 12) {
                     discoveryAction(
-                        title: "Scan this Mac",
-                        detail: "Home folders and connected disks. Files stay put.",
+                        title: tr("Scan this Mac", "Scanner ce Mac"),
+                        detail: tr("Home folders and connected disks. Files stay put.", "Dossiers personnels et disques connectés. Les fichiers restent en place."),
                         icon: "internaldrive",
                         prominent: assistant == nil,
                         action: onScanMac
                     )
                     discoveryAction(
-                        title: "Choose folders",
-                        detail: "Pick the folders or disks yourself.",
+                        title: tr("Choose folders", "Choisir des dossiers"),
+                        detail: tr("Pick the folders or disks yourself.", "Choisissez vous-même les dossiers ou les disques."),
                         icon: "folder.badge.plus",
                         prominent: false,
                         action: onChooseLocations
@@ -114,16 +114,16 @@ public struct DiscoveryWorkspaceView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 10) {
-                        stat("\(assetCount)", label: "cataloged", icon: "photo.stack")
-                        stat("\(analyzedCount)", label: "analyzed", icon: "sparkles")
-                        stat("\(folders.count)", label: "locations", icon: "externaldrive")
+                        stat(assetCount.grouped, label: tr("cataloged", "au catalogue"), icon: "photo.stack")
+                        stat(analyzedCount.grouped, label: tr("analyzed", frPlural(analyzedCount, "analysé", "analysés")), icon: "sparkles")
+                        stat("\(folders.count)", label: tr("locations", frPlural(folders.count, "emplacement", "emplacements")), icon: "externaldrive")
                         Spacer()
                         if !folders.isEmpty {
                             Button(action: onPlanStructure) {
-                                Label("Choose a home folder", systemImage: "wand.and.stars")
+                                Label(tr("Choose a home folder", "Choisir un dossier d’accueil"), systemImage: "wand.and.stars")
                             }
                             .buttonStyle(.bordered)
-                            .help("Pick where organized files should go. Nothing moves yet.")
+                            .help(tr("Pick where organized files should go. Nothing moves yet.", "Choisissez où iront les fichiers rangés. Rien ne bouge encore."))
                             .prismClickable()
                         }
                     }
@@ -132,9 +132,9 @@ public struct DiscoveryWorkspaceView: View {
                 .prismGlass(cornerRadius: 18, padding: 0)
 
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("What happens")
+                    Text(tr("What happens", "Ce qui se passe"))
                         .font(.headline)
-                    Text("1. Choose what to look for  ·  2. Find the files  ·  3. Later, decide whether to move or copy them")
+                    Text(tr("1. Choose what to look for  ·  2. Find the files  ·  3. Later, decide whether to move or copy them", "1. Choisir quoi chercher  ·  2. Trouver les fichiers  ·  3. Plus tard, décider de les déplacer ou de les copier"))
                         .font(.caption)
                         .foregroundStyle(PrismTheme.textSecondary)
                     if !filingNote.isEmpty {
@@ -143,7 +143,7 @@ public struct DiscoveryWorkspaceView: View {
                             .foregroundStyle(PrismTheme.textPrimary)
                             .padding(.top, 4)
                     }
-                    Label("Projects, apps, caches, and system folders are skipped.", systemImage: "checkmark.shield")
+                    Label(tr("Projects, apps, caches, and system folders are skipped.", "Les projets, apps, caches et dossiers système sont ignorés."), systemImage: "checkmark.shield")
                         .font(.caption)
                         .foregroundStyle(PrismTheme.textSecondary)
                         .padding(.top, 4)
@@ -152,26 +152,26 @@ public struct DiscoveryWorkspaceView: View {
                 if !folders.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Text("Catalog locations")
+                            Text(tr("Catalog locations", "Emplacements du catalogue"))
                                 .font(.headline)
                             Spacer()
                             Button {
                                 let names = folders.map(\.displayName).joined(separator: ", ")
                                 confirm = SiftConfirm(
-                                    title: "Scan saved folders?",
-                                    message: "Sift walks \(names) again and updates the catalog. Each folder keeps its own subfolder setting. Files stay where they are. Use this for new files, or to finish a scan you stopped.",
-                                    confirmTitle: "Scan saved folders",
+                                    title: tr("Scan saved folders?", "Scanner les dossiers enregistrés ?"),
+                                    message: tr("Sift walks \(names) again and updates the catalog. Each folder keeps its own subfolder setting. Files stay where they are. Use this for new files, or to finish a scan you stopped.", "Sift reparcourt \(names) et met le catalogue à jour. Chaque dossier garde son réglage de sous-dossiers. Les fichiers restent où ils sont. Utile pour de nouveaux fichiers, ou pour finir un scan interrompu."),
+                                    confirmTitle: tr("Scan saved folders", "Scanner les dossiers enregistrés"),
                                     destructive: false,
                                     run: onRescan
                                 )
                             } label: {
-                                Label("Scan saved folders", systemImage: "arrow.clockwise")
+                                Label(tr("Scan saved folders", "Scanner les dossiers enregistrés"), systemImage: "arrow.clockwise")
                             }
                             .buttonStyle(.borderedProminent)
                             .help(lookAgainHelp)
                             .prismClickable()
                         }
-                        Text("These folders are already in the catalog. Scan them again here. Finder is only for adding a new place.")
+                        Text(tr("These folders are already in the catalog. Scan them again here. Finder is only for adding a new place.", "Ces dossiers sont déjà au catalogue. Rescannez-les ici. Le Finder ne sert qu’à ajouter un nouvel emplacement."))
                             .font(.caption)
                             .foregroundStyle(PrismTheme.textSecondary)
                         FolderSourcesPanel(
@@ -199,13 +199,13 @@ public struct DiscoveryWorkspaceView: View {
 
     private var lookAgainHelp: String {
         let names = folders.map(\.displayName).joined(separator: ", ")
-        return "Scans the saved folders again: \(names)."
+        return tr("Scans the saved folders again: \(names).", "Rescanne les dossiers enregistrés : \(names).")
     }
 
     private var scanChoices: [(MediaKind, String, String)] {
         [
             (.image, "Photos", "photo"),
-            (.video, "Videos", "film"),
+            (.video, tr("Videos", "Vidéos"), "film"),
             (.audio, "Audio", "music.note"),
             (.document, "Documents", "doc.text"),
         ]
@@ -213,35 +213,44 @@ public struct DiscoveryWorkspaceView: View {
 
     private var scanKindRow: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("What to look for")
+            Text(tr("What to look for", "Quoi chercher"))
                 .font(.headline)
-            HStack(alignment: .center, spacing: 8) {
-                ForEach(scanChoices, id: \.0) { kind, title, icon in
-                    let on = scanKinds.contains(kind)
-                    Button {
-                        onToggleScanKind(kind, !on)
-                    } label: {
-                        Label(title, systemImage: icon)
-                            .font(.caption.weight(on ? .semibold : .regular))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background {
-                                Capsule().fill(on ? PrismTheme.accentSoft : PrismTheme.surfaceMuted.opacity(0.8))
-                            }
-                            .overlay {
-                                Capsule().strokeBorder(on ? PrismTheme.accent.opacity(0.7) : PrismTheme.borderSubtle, lineWidth: 1)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .prismClickable()
-                    if kind == .document, on {
-                        documentExtensionChecks
-                    }
+            // In a narrow window the document formats go under the kinds, so their names stay readable.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 8) {
+                    scanKindButtons
+                    if scanKinds.contains(.document) { documentExtensionChecks }
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .center, spacing: 8) { scanKindButtons }
+                    if scanKinds.contains(.document) { documentExtensionChecks }
                 }
             }
-            Text("\(ScanActivityCopy.lookingFor(scanKinds)) Files already in the catalog stay.")
+            Text(tr("\(ScanActivityCopy.lookingFor(scanKinds)) Files already in the catalog stay.", "\(ScanActivityCopy.lookingFor(scanKinds)) Les fichiers déjà au catalogue restent."))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.textSecondary)
+        }
+    }
+
+    private var scanKindButtons: some View {
+        ForEach(scanChoices, id: \.0) { kind, title, icon in
+            let on = scanKinds.contains(kind)
+            Button {
+                onToggleScanKind(kind, !on)
+            } label: {
+                Label(title, systemImage: icon)
+                    .font(.caption.weight(on ? .semibold : .regular))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background {
+                        Capsule().fill(on ? PrismTheme.accentSoft : PrismTheme.surfaceMuted.opacity(0.8))
+                    }
+                    .overlay {
+                        Capsule().strokeBorder(on ? PrismTheme.accent.opacity(0.7) : PrismTheme.borderSubtle, lineWidth: 1)
+                    }
+            }
+            .buttonStyle(.plain)
+            .prismClickable()
         }
     }
 

@@ -107,6 +107,8 @@ public final class SiftRootSession: ObservableObject {
     @Published public var showCatalogStructureWizard = false
     @Published public var organizePlan: [OrganizePlanItem] = []
     private var suggestStructureAfterDiscovery = false
+    /// Scans already announced by a notification.
+    private var announcedRuns = 0
     @Published public private(set) var catalogCompositions: [String: CatalogComposition] = [:]
     @Published public var assistantText = ""
     @Published public private(set) var assistantMemory = AssistantMemory()
@@ -233,7 +235,7 @@ public final class SiftRootSession: ObservableObject {
         folderRules.onFilesWaiting = { count, ruleName in
             guard !NSApp.isActive else { return }
             SiftNotificationService.notify(
-                title: tr("\(count) file(s) to review", "\(count) fichier(s) à valider"),
+                title: tr("\(count) file(s) to review", "\(count) \(frPlural(count, "fichier", "fichiers")) à valider"),
                 body: tr("\(ruleName) matched a new file. Open Sift › Rules › To review.", "\(ruleName) a retenu un nouveau fichier. Ouvrez Sift › Règles › À valider.")
             )
         }
@@ -730,7 +732,7 @@ public final class SiftRootSession: ObservableObject {
         }
         let names = FileTransferCoordinator.suggestedCatalogFolders.filter { structureFolders.contains($0) }
         guard !names.isEmpty else {
-            indexingCoordinator.reportFailure("Choose at least one folder to create.")
+            indexingCoordinator.reportFailure(tr("Choose at least one folder to create.", "Choisissez au moins un dossier à créer."))
             return
         }
         do {
@@ -820,14 +822,16 @@ public final class SiftRootSession: ObservableObject {
         let composition = slice.sourceLabel.flatMap { catalogCompositions[$0] }
         let kept = composition?.extensions.filter { !slice.excludedExtensions.contains($0.fileExtension) } ?? []
         let names = kept.map(\.fileExtension).filter { !$0.isEmpty }
-        let source = slice.sourceLabel ?? "this catalog"
+        let source = slice.sourceLabel ?? tr("this catalog", "ce catalogue")
         let prompt: String
         if names.isEmpty {
-            prompt = "Organize the files in \(source)"
+            prompt = tr("Organize the files in \(source)", "Ranger les fichiers de \(source)")
         } else if !slice.excludedExtensions.isEmpty {
-            prompt = "Organize \(names.joined(separator: ", ")) in \(source), leave out \(slice.excludedExtensions.sorted().joined(separator: ", "))"
+            let wanted = names.joined(separator: ", ")
+            let unwanted = slice.excludedExtensions.sorted().joined(separator: ", ")
+            prompt = tr("Organize \(wanted) in \(source), leave out \(unwanted)", "Ranger \(wanted) de \(source), laisser \(unwanted)")
         } else {
-            prompt = "Organize the files in \(source)"
+            prompt = tr("Organize the files in \(source)", "Ranger les fichiers de \(source)")
         }
         updateAssistantText(prompt)
         appMode = .sources
@@ -1073,7 +1077,7 @@ public final class SiftRootSession: ObservableObject {
                     fileName: item.fileName,
                     sourcePath: item.sourcePath,
                     proposedFolder: folder,
-                    reason: "Jev suggested \(folder) from catalog evidence. Nothing is moved until you approve.",
+                    reason: tr("Jev suggested \(folder) from catalog evidence. Nothing is moved until you approve.", "Jev propose \(folder) d’après le catalogue. Rien n’est déplacé sans votre accord."),
                     blocked: false,
                     blockReason: nil
                 )
@@ -1459,7 +1463,7 @@ public final class SiftRootSession: ObservableObject {
             showClipWeightSplash = false
         } catch {
             notchChrome.clipReady = false
-            clipWeightError = "The download did not finish. You can try again, or keep going with file names and on-device Vision labels."
+            clipWeightError = tr("The download did not finish. You can try again, or keep going with file names and on-device Vision labels.", "Le téléchargement n’est pas allé au bout. Vous pouvez réessayer, ou continuer avec les noms de fichiers et les labels Vision de ce Mac.")
         }
     }
 
@@ -1504,7 +1508,7 @@ public final class SiftRootSession: ObservableObject {
 
         let sourcePath = asset.fileURL.path
         guard FileManager.default.fileExists(atPath: sourcePath) else {
-            indexingCoordinator.reportFailure("File not found at \(sourcePath). Try rescanning the source folder.")
+            indexingCoordinator.reportFailure(tr("File not found at \(sourcePath). Try rescanning the source folder.", "Fichier introuvable : \(sourcePath). Essayez de rescanner le dossier source."))
             return
         }
 
@@ -2065,12 +2069,12 @@ public final class SiftRootSession: ObservableObject {
         guard !isScanningDuplicates else { return }
         isScanningDuplicates = true
         duplicateScanFraction = 0.02
-        duplicateScanLabel = "Reading the catalog…"
+        duplicateScanLabel = tr("Reading the catalog…", "Lecture du catalogue…")
         Task { [weak self] in
             guard let self else { return }
             await Task.yield()
             let records = (try? indexStore.fetchAssets()) ?? []
-            duplicateScanLabel = "Comparing \(records.count) photos…"
+            duplicateScanLabel = tr("Comparing \(records.count.grouped) photos…", "Comparaison de \(records.count.grouped) \(frPlural(records.count, "photo", "photos"))…")
             duplicateScanFraction = 0.08
             let groups = await DuplicateFinderEngine.findGroupsAsync(in: records) { [weak self] done, total in
                 Task { @MainActor in
@@ -2080,7 +2084,7 @@ public final class SiftRootSession: ObservableObject {
             duplicateGroups = groups
             notchChrome.duplicateCount = groups.count
             duplicateScanFraction = 1
-            duplicateScanLabel = groups.isEmpty ? "No duplicate groups" : "\(groups.count) groups"
+            duplicateScanLabel = groups.isEmpty ? tr("No duplicate groups", "Aucun doublon") : tr("\(groups.count) groups", "\(groups.count) \(frPlural(groups.count, "groupe", "groupes"))")
             isScanningDuplicates = false
         }
     }
@@ -2088,7 +2092,7 @@ public final class SiftRootSession: ObservableObject {
     private func noteDuplicateProgress(done: Int, total: Int) {
         let fraction = 0.08 + 0.92 * Double(done) / Double(max(total, 1))
         duplicateScanFraction = min(1, fraction)
-        duplicateScanLabel = "Comparing \(done) of \(total)"
+        duplicateScanLabel = tr("Comparing \(done.grouped) of \(total.grouped)", "Comparaison : \(done.grouped) sur \(total.grouped)")
     }
 
     public func openDuplicateGroupInPreview(_ group: DuplicateGroup) {
@@ -2219,10 +2223,11 @@ public final class SiftRootSession: ObservableObject {
                 #endif
             }
         )
-        if !isIndexing, case .complete = indexingCoordinator.phase {
+        if !isIndexing, case .complete = indexingCoordinator.phase, indexingCoordinator.finishedRuns > announcedRuns {
+            announcedRuns = indexingCoordinator.finishedRuns
             SiftNotificationService.notify(
                 title: "Sift",
-                body: "Indexing finished — your library is ready."
+                body: tr("Indexing finished — your library is ready.", "Indexation terminée : votre bibliothèque est prête.")
             )
         }
         #endif

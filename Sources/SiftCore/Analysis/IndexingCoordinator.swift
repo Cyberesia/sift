@@ -26,7 +26,11 @@ public final class IndexingCoordinator: ObservableObject {
 
     @Published public private(set) var discoveryGeneration = 0
 
-    @Published public private(set) var phase: Phase = .idle
+    @Published public private(set) var phase: Phase = .idle {
+        didSet { phaseChanged(from: oldValue) }
+    }
+    /// Runs that went to their end, so each one is announced once and not at every later refresh.
+    public private(set) var finishedRuns = 0
     /// Replaces the kind line while a watch update is checking individual files.
     @Published public var activityDetail: String = ""
     @Published public private(set) var lastScanInserted = 0
@@ -48,6 +52,9 @@ public final class IndexingCoordinator: ObservableObject {
     /// Watched-folder changes that arrived while a scan or analysis was running. Nothing is dropped.
     private var deferredChanges: [String: (bookmark: FolderBookmark, paths: Set<String>)] = [:]
     private var deferredDrainTask: Task<Void, Never>?
+    /// How long "Index complete" stays on screen when nothing is left to do.
+    var finishedStatusDuration: Duration = .seconds(6)
+    private var finishedStatusTask: Task<Void, Never>?
     private let governor = ResourceGovernor.shared
     /// Why background work is waiting (warm Mac, Low Power Mode, memory), shown in the dock.
     @Published public private(set) var holdReason: String?
@@ -86,6 +93,26 @@ public final class IndexingCoordinator: ObservableObject {
     }
 
     // MARK: - Transport controls
+
+    private func phaseChanged(from previous: Phase) {
+        guard phase != previous else { return }
+        finishedStatusTask?.cancel()
+        finishedStatusTask = nil
+        guard case .complete = phase else { return }
+        finishedRuns += 1
+        finishedStatusTask = Task { [weak self, finishedStatusDuration] in
+            try? await Task.sleep(for: finishedStatusDuration)
+            guard !Task.isCancelled else { return }
+            self?.clearFinishedStatus()
+        }
+    }
+
+    /// With nothing left to do, "Index complete" has no button to close it and would cover the bottom of the page
+    /// until the next scan. When files still wait for AI, the message and its buttons stay.
+    private func clearFinishedStatus() {
+        guard case .complete = phase, !showsRecoveryControls else { return }
+        phase = .idle
+    }
 
     public func pauseIndexing() {
         guard showsTransportControls, !isPaused else { return }
@@ -221,7 +248,7 @@ public final class IndexingCoordinator: ObservableObject {
         guard photoKitIndexer.isAuthorized else { return }
         await runControl.reset()
         isPaused = false
-        phase = .scanning(folder: "Photos Library", filesFound: 0)
+        phase = .scanning(folder: tr("Photos Library", "Photothèque"), filesFound: 0)
         do {
             try await runControl.checkpoint()
             let discovered = try await photoKitIndexer.fetchAllAssets()
@@ -264,7 +291,7 @@ public final class IndexingCoordinator: ObservableObject {
         }
         guard !files.isEmpty else { return }
 
-        activityDetail = "Checking \(files.count) changed files. The rest of the folder stays as cataloged."
+        activityDetail = tr("Checking \(files.count) changed files. The rest of the folder stays as cataloged.", "Vérification de \(files.count) \(frPlural(files.count, "fichier modifié", "fichiers modifiés")). Le reste du dossier ne change pas.")
         defer { activityDetail = "" }
 
         var changed = false
@@ -439,7 +466,7 @@ public final class IndexingCoordinator: ObservableObject {
                 phase = .thumbnailing(
                     current: min(completedCount + 1, total),
                     total: total,
-                    fileName: "Loading \(wave.count) previews"
+                    fileName: tr("Loading \(wave.count) previews", "Chargement de \(wave.count) \(frPlural(wave.count, "aperçu", "aperçus"))")
                 )
 
                 var jobs: [(id: String, source: URL)] = []
@@ -494,7 +521,7 @@ public final class IndexingCoordinator: ObservableObject {
                 phase = .thumbnailing(
                     current: min(completedCount, total),
                     total: total,
-                    fileName: "\(completedCount - failedCount) previews ready"
+                    fileName: tr("\(completedCount - failedCount) previews ready", "\(completedCount - failedCount) \(frPlural(completedCount - failedCount, "aperçu prêt", "aperçus prêts"))")
                 )
                 notifyLibraryChanged()
                 await Task.yield()

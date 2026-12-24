@@ -165,28 +165,13 @@ public struct OrbitGardenView: View {
                     Button {
                         onOpen(card.asset)
                     } label: {
-                        ThumbnailImageView(
-                            path: card.asset.thumbnailPath,
-                            contentMode: .fill,
-                            revealDelay: Double(frontRank[card.id] ?? 0) * 0.03
-                        )
+                        GardenPicture(asset: card.asset, revealDelay: Double(frontRank[card.id] ?? 0) * 0.03)
                             .frame(width: frame.card.width, height: frame.card.height)
+                            .overlay(alignment: .bottom) { GardenDateBand(asset: card.asset) }
                             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-                            }
-                            .overlay(alignment: .bottom) {
-                                if GalleryDateLabel.showsAddedDate(for: card.asset.kind) {
-                                    Text(GalleryDateLabel.added(card.asset.addedAt))
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(.white)
-                                        .lineLimit(1)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 3)
-                                        .frame(maxWidth: .infinity)
-                                        .background(.black.opacity(0.5))
-                                }
                             }
                     }
                     .buttonStyle(.plain)

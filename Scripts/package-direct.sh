@@ -32,6 +32,9 @@ cp -R "$BUILD_DIR/Sparkle.framework" "$MACOS/Sparkle.framework"
 cp "$ROOT/Sources/SiftApp/Info.plist" "$CONTENTS/Info.plist"
 cp "$ROOT/Sources/SiftApp/PrivacyInfo.xcprivacy" "$RESOURCES/PrivacyInfo.xcprivacy" 2>/dev/null || true
 
+# macOS writes its own menus (File, Edit, Window) and permission dialogs in the languages found here.
+cp -R "$ROOT/Packaging/Localizations/"*.lproj "$RESOURCES/"
+
 # Inside Contents/Resources. The app root cannot hold extra bundles; codesign rejects them.
 # Bundle.module still looks beside the .app, so the app resolves these bundles itself.
 for bundle in "$BUILD_DIR"/*.bundle; do

@@ -205,6 +205,7 @@ public struct PrismShellView: View {
                 items: session.organizePlan,
                 confirmLabel: organizeConfirmLabel,
                 blocker: session.organizeBlocker,
+                movesFiles: session.fileTransferMode == .move,
                 onApproveSafe: { Task { await session.approveSafeOrganization() } },
                 onClose: { session.showOrganizePlan = false }
             )
@@ -261,6 +262,8 @@ public struct PrismShellView: View {
             }
             Task { @MainActor in
                 session.prepareInteractiveLaunch()
+                // The window is rebuilt when the language changes: the menu bar and the notch follow.
+                jobCenter.sync(from: indexer.phase)
             }
             #endif
         }
@@ -340,7 +343,8 @@ public struct PrismShellView: View {
                     .frame(width: 32, height: 32)
             }
             .buttonStyle(.bordered)
-            .help("Help for this page")
+            .help(tr("Help for this page", "Aide de cette page"))
+            .accessibilityLabel(tr("Help", "Aide"))
             .prismClickable()
             #if os(macOS)
             Button {
@@ -350,7 +354,8 @@ public struct PrismShellView: View {
                     .frame(width: 32, height: 32)
             }
             .buttonStyle(.bordered)
-            .help("Settings · Jev API key, source watching, transfers, and maintenance")
+            .help(tr("Settings · Jev API key, source watching, transfers, and maintenance", "Réglages · clé API Jev, surveillance des dossiers, transferts et maintenance"))
+            .accessibilityLabel(tr("Settings", "Réglages"))
             .prismClickable()
             #endif
         }
@@ -412,13 +417,13 @@ public struct PrismShellView: View {
 
     private var organizeConfirmLabel: String {
         let ready = session.organizePlan.filter { !$0.blocked }.count
-        let name = session.activeDestinationName.isEmpty ? "the folder" : session.activeDestinationName
+        let name = session.activeDestinationName.isEmpty ? tr("the folder", "le dossier") : session.activeDestinationName
         if let blocker = session.organizeBlocker { return blocker.instruction }
-        guard ready > 0 else { return "Nothing new to file" }
+        guard ready > 0 else { return tr("Nothing new to file", "Rien de nouveau à ranger") }
         switch session.fileTransferMode {
-        case .move: return "Move \(ready) files into \(name)"
-        case .copy: return "Copy \(ready) files into \(name)"
-        case .copyThenConfirmDelete: return "Copy \(ready) files into \(name), then ask"
+        case .move: return tr("Move \(ready.grouped) files into \(name)", "Déplacer \(ready.grouped) \(frPlural(ready, "fichier", "fichiers")) dans \(name)")
+        case .copy: return tr("Copy \(ready.grouped) files into \(name)", "Copier \(ready.grouped) \(frPlural(ready, "fichier", "fichiers")) dans \(name)")
+        case .copyThenConfirmDelete: return tr("Copy \(ready.grouped) files into \(name), then ask", "Copier \(ready.grouped) \(frPlural(ready, "fichier", "fichiers")) dans \(name), puis demander")
         }
     }
 
@@ -466,9 +471,9 @@ public struct PrismShellView: View {
             if session.bookmarkStore.folders.isEmpty {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("What would you like Sift to do?")
+                        Text(tr("What would you like Sift to do?", "Que voulez-vous que Sift fasse ?"))
                             .font(.title2.weight(.bold))
-                        Text("Describe where to look. The field becomes the action before anything happens.")
+                        Text(tr("Describe where to look. The field becomes the action before anything happens.", "Dites où chercher. Le champ montre l’action avant que quoi que ce soit n’arrive."))
                             .font(.subheadline)
                             .foregroundStyle(PrismTheme.textSecondary)
                     }
@@ -585,7 +590,7 @@ public struct PrismShellView: View {
                     }
                     .buttonStyle(.plain)
                     .prismClickable()
-                    .help("Close")
+                    .help(tr("Close", "Fermer"))
                     .padding(10)
                 }
             }

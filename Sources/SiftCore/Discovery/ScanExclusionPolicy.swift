@@ -5,6 +5,16 @@ public enum ScanSkipReason: String, Sendable, Equatable {
     case dependencyTree = "Dependency or build tree"
     case systemLocation = "System location"
     case package = "App or package"
+
+    /// Shown next to a file that stays where it is.
+    public var title: String {
+        switch self {
+        case .developmentProject: tr("Development project", "Projet de développement")
+        case .dependencyTree: tr("Dependency or build tree", "Dépendances ou compilation")
+        case .systemLocation: tr("System location", "Emplacement système")
+        case .package: tr("App or package", "App ou paquet")
+        }
+    }
 }
 
 /// Shared rules for discovery. A matching directory is not descended into.

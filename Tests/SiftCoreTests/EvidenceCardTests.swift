@@ -155,3 +155,25 @@ private func discovered(_ path: String, kind: MediaKind = .image, source: String
     #expect(try store.fetchAsset(id: source.path)?.fileURL.path == source.path)
     #expect(record.isUndone)
 }
+
+@MainActor
+@Test func unnamedGroupsKeepOneStoredNameInEveryLanguage() throws {
+    let store = try memoryStore()
+    let shown = tr("Person 3", "Personne 3")
+    try store.acceptPersonGroup(id: "person-2", title: shown)
+    let group = try #require(try store.fetchPersonCollections().first)
+    #expect(group.title == "Person 3")
+    #expect(group.userTitle == "Person 3")
+    #expect(group.displayTitle == shown)
+
+    try store.renamePersonGroup(id: "person-2", userTitle: "Trip 2024")
+    #expect(group.displayTitle == "Trip 2024")
+    try store.renamePersonGroup(id: "person-2", userTitle: "Zoé")
+    #expect(group.displayTitle == "Zoé")
+}
+
+@Test func frenchCountsStaySingularBelowTwo() {
+    #expect(frPlural(0, "fichier", "fichiers") == "fichier")
+    #expect(frPlural(1, "fichier", "fichiers") == "fichier")
+    #expect(frPlural(2, "fichier", "fichiers") == "fichiers")
+}

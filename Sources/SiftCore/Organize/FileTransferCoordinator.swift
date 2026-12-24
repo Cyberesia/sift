@@ -7,8 +7,8 @@ public enum FileTransferError: Error, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .sourceMissing: "Source file no longer exists."
-        case .destinationUnavailable: "Destination folder is not accessible."
+        case .sourceMissing: tr("Source file no longer exists.", "Le fichier source n’existe plus.")
+        case .destinationUnavailable: tr("Destination folder is not accessible.", "Le dossier de destination n’est pas accessible.")
         case .transferFailed(let msg): msg
         }
     }

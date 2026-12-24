@@ -40,12 +40,14 @@ struct GardenMediaCard: View {
     let asset: MediaAssetSummary
     var corner: CGFloat = 12
     var revealDelay: Double = 0
+    /// For a card wide enough to read the name of a document.
+    var showsName = false
 
     /// The card takes the size it is offered; a filled thumbnail is cropped to it instead of overflowing.
     var body: some View {
         Color.clear
             .overlay {
-                ThumbnailImageView(path: asset.thumbnailPath, contentMode: .fill, revealDelay: revealDelay)
+                GardenPicture(asset: asset, revealDelay: revealDelay, showsName: showsName)
             }
             .overlay {
                 if asset.kind == .video {
@@ -57,22 +59,54 @@ struct GardenMediaCard: View {
                 }
             }
             .overlay(alignment: .bottom) {
-                if GalleryDateLabel.showsAddedDate(for: asset.kind) {
-                    Text(GalleryDateLabel.added(asset.addedAt))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 3)
-                        .frame(maxWidth: .infinity)
-                        .background(.black.opacity(0.5))
-                }
+                if !showsName { GardenDateBand(asset: asset) }
             }
             .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: corner, style: .continuous)
                     .strokeBorder(Color.white.opacity(0.24), lineWidth: 1)
             }
+    }
+}
+
+/// The picture of a Garden card. A document or a sound has none, so it shows the same tile as in the grid.
+struct GardenPicture: View {
+    let asset: MediaAssetSummary
+    var revealDelay: Double = 0
+    var showsName = false
+
+    static func usesMark(_ asset: MediaAssetSummary) -> Bool {
+        asset.kind == .document || asset.kind == .audio
+    }
+
+    var body: some View {
+        if Self.usesMark(asset) {
+            MediaMark(asset: asset, showsName: showsName)
+        } else {
+            ThumbnailImageView(path: asset.thumbnailPath, contentMode: .fill, revealDelay: revealDelay)
+        }
+    }
+}
+
+/// When a document or a sound was added, as long as the card's width allows.
+struct GardenDateBand: View {
+    let asset: MediaAssetSummary
+
+    var body: some View {
+        if GalleryDateLabel.showsAddedDate(for: asset.kind) {
+            ViewThatFits(in: .horizontal) {
+                Text(GalleryDateLabel.added(asset.addedAt))
+                ForEach(GalleryDateLabel.shorter(asset.addedAt), id: \.self) { Text($0) }
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 3)
+            .frame(maxWidth: .infinity)
+            .background(.black.opacity(0.5))
+        }
     }
 }
 
@@ -556,7 +590,8 @@ struct GardenDepthView: View {
                             GardenMediaCard(
                                 asset: asset,
                                 corner: rail.radius,
-                                revealDelay: max(0, Double(slot) - position) * 0.09
+                                revealDelay: max(0, Double(slot) - position) * 0.09,
+                                showsName: true
                             )
                             .frame(
                                 width: rail.cardHeight * CGFloat(min(gardenAspect(asset), 1.6)),
@@ -1132,7 +1167,11 @@ private final class DriftWallNSView: NSView {
         tile.addSublayer(veil)
         tile.opacity = 0.55
 
-        if let path = asset.thumbnailPath {
+        if GardenPicture.usesMark(asset) {
+            let mark = ImageRenderer(content: MediaMark(asset: asset, showsName: true).frame(width: tileWidth, height: tileHeight))
+            mark.scale = tile.contentsScale
+            image.contents = mark.cgImage
+        } else if let path = asset.thumbnailPath {
             if let cached = ThumbnailImageLoader.shared.cachedImage(at: path) {
                 image.contents = cached.cgImage(forProposedRect: nil, context: nil, hints: nil)
             } else {

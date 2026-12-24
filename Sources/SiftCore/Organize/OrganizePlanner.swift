@@ -96,13 +96,24 @@ public enum OrganizeBlocker: Int, Sendable, Equatable {
 
     public var instruction: String {
         switch self {
-        case .destination: "Add a destination folder in step 1"
-        case .transferChoice: "Choose Move or Copy in step 2"
+        case .destination: tr("Add a destination folder in step 1", "Ajoutez un dossier de destination à l’étape 1")
+        case .transferChoice: tr("Choose Move or Copy in step 2", "Choisissez Déplacer ou Copier à l’étape 2")
+        }
+    }
+
+    /// Button that leaves the preview and goes back to the step still to do.
+    public var closeTitle: String {
+        switch self {
+        case .destination: tr("Close and add a destination folder in step 1", "Fermer et ajouter une destination à l’étape 1")
+        case .transferChoice: tr("Close and choose Move or Copy in step 2", "Fermer et choisir Déplacer ou Copier à l’étape 2")
         }
     }
 }
 
 public enum OrganizePlanner {
+    /// Compared by the assistant card, so both read the same words.
+    public static var contentNotReadyReason: String { tr("Content evidence is not ready", "Contenu pas encore lu") }
+
     /// Dry run. Nothing is copied or moved.
     public static func preview(
         candidates: [OrganizeCandidate],
@@ -123,16 +134,16 @@ public enum OrganizePlanner {
                 date: candidate.date,
                 isAnalyzed: candidate.evidenceComplete
             )) {
-                return held(id: candidate.id, url: url, reason: "Outside the selected catalog slice")
+                return held(id: candidate.id, url: url, reason: tr("Outside the selected catalog slice", "Hors de la sélection du catalogue"))
             }
             if inDestinationPaths.contains(path) {
-                return held(id: candidate.id, url: url, reason: "Already inside the destination")
+                return held(id: candidate.id, url: url, reason: tr("Already inside the destination", "Déjà dans la destination"))
             }
             if outsidePaths.contains(path) {
-                return held(id: candidate.id, url: url, reason: "Already filed outside the destination")
+                return held(id: candidate.id, url: url, reason: tr("Already filed outside the destination", "Déjà rangé à côté de la destination"))
             }
             if originPaths.contains(path) {
-                return held(id: candidate.id, url: url, reason: "Still in the original folder. A copy is already filed.")
+                return held(id: candidate.id, url: url, reason: tr("Still in the original folder. A copy is already filed.", "Encore dans le dossier d’origine. Une copie est déjà rangée."))
             }
             if let reason = policy.isBlockedSource(url) {
                 return OrganizePlanItem(
@@ -140,25 +151,25 @@ public enum OrganizePlanner {
                     fileName: url.lastPathComponent,
                     sourcePath: url.path,
                     proposedFolder: "",
-                    reason: "Left in place",
+                    reason: tr("Left in place", "Laissé en place"),
                     blocked: true,
-                    blockReason: reason.rawValue
+                    blockReason: reason.title
                 )
             }
             if let rule {
                 if rule.intent == .organizeByContent, !candidate.evidenceComplete {
-                    return held(id: candidate.id, url: url, reason: "Content evidence is not ready")
+                    return held(id: candidate.id, url: url, reason: contentNotReadyReason)
                 }
                 if rule.intent == .organizeByDate, candidate.date == nil {
-                    return held(id: candidate.id, url: url, reason: "No reliable date is available")
+                    return held(id: candidate.id, url: url, reason: tr("No reliable date is available", "Aucune date fiable"))
                 }
                 if rule.intent == .organizeByType, candidate.fileExtension.isEmpty {
-                    return held(id: candidate.id, url: url, reason: "No file extension is available")
+                    return held(id: candidate.id, url: url, reason: tr("No file extension is available", "Pas d’extension de fichier"))
                 }
             }
             let proposedFolder = proposedFolder(for: candidate, rule: rule)
             if candidate.undoneFolder == proposedFolder {
-                return held(id: candidate.id, url: url, reason: "You undid this filing suggestion")
+                return held(id: candidate.id, url: url, reason: tr("You undid this filing suggestion", "Vous avez annulé ce rangement"))
             }
             return OrganizePlanItem(
                 id: candidate.id,
@@ -197,16 +208,19 @@ public enum OrganizePlanner {
     }
 
     private static func ruleReason(candidate: OrganizeCandidate, rule: OrganizePlanRule?) -> String {
-        guard let rule else { return "Classified as \(candidate.pipelineName)" }
+        guard let rule else {
+            let title = MediaPipeline.allCases.first { $0.displayName == candidate.pipelineName }?.title ?? candidate.pipelineName
+            return tr("Classified as \(candidate.pipelineName)", "Classé dans \(title)")
+        }
         switch rule.intent {
         case .organizeByDate:
-            return "Matches the selected date rule"
+            return tr("Matches the selected date rule", "Correspond à la règle de date choisie")
         case .organizeByContent:
-            return "Matches the catalog evidence and selected destination"
+            return tr("Matches the catalog evidence and selected destination", "Correspond au contenu lu et à la destination choisie")
         case .organizeByType:
-            return "Matches .\(candidate.fileExtension) in the selected catalog slice"
+            return tr("Matches .\(candidate.fileExtension) in the selected catalog slice", "Correspond à .\(candidate.fileExtension) dans la sélection")
         default:
-            return "Matches the selected assistant rule"
+            return tr("Matches the selected assistant rule", "Correspond à la demande faite à l’assistant")
         }
     }
 

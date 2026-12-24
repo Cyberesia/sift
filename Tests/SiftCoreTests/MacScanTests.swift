@@ -195,7 +195,7 @@ import Testing
         totalBytes: ClipWeightProgress.starting.totalBytes
     )
     #expect(abs(halfway.fraction - 0.29) < 0.02)
-    #expect(halfway.statusLine.contains("1 of 2"))
+    #expect(halfway.statusLine.contains(tr("1 of 2", "1 sur 2")))
     let done = ClipWeightProgress(
         fileIndex: 2,
         fileCount: 2,
@@ -203,7 +203,7 @@ import Testing
         totalBytes: ClipWeightProgress.starting.totalBytes
     )
     #expect(done.fraction == 1)
-    #expect(done.statusLine.contains("2 of 2"))
+    #expect(done.statusLine.contains(tr("2 of 2", "2 sur 2")))
 }
 
 @Test func bundledClipTowersProduceCompatibleVectors() async throws {

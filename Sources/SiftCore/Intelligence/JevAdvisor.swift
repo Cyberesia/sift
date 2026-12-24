@@ -56,14 +56,14 @@ public enum JevAdvisor {
 
     public static func routeTitle(for surface: JevSurface) -> String {
         switch surface {
-        case .search: "Press Return to search"
-        case .library: "Press Return to open the library"
-        case .garden: "Press Return to open the garden"
-        case .sources: "Press Return to open discovery"
-        case .inbox: "Press Return to open the inbox"
-        case .organize: "Press Return to open organize"
-        case .review: "Press Return to open review"
-        case .duplicates: "Press Return to open duplicates"
+        case .search: tr("Press Return to search", "Entrée pour chercher")
+        case .library: tr("Press Return to open the library", "Entrée pour ouvrir la bibliothèque")
+        case .garden: tr("Press Return to open the garden", "Entrée pour ouvrir le Jardin")
+        case .sources: tr("Press Return to open discovery", "Entrée pour ouvrir Découvrir")
+        case .inbox: tr("Press Return to open the inbox", "Entrée pour ouvrir l’Inbox")
+        case .organize: tr("Press Return to open organize", "Entrée pour ouvrir Organiser")
+        case .review: tr("Press Return to open review", "Entrée pour ouvrir Revue IA")
+        case .duplicates: tr("Press Return to open duplicates", "Entrée pour ouvrir les doublons")
         }
     }
 

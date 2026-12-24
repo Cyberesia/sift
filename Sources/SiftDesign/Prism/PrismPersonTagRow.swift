@@ -23,9 +23,9 @@ public struct PrismPersonTagRow: View {
 
     public var body: some View {
         PrismSettingRow(
-            title: "People",
+            title: tr("People", "Personnes"),
             icon: "person.crop.circle",
-            description: "Give a name to group this photo with others of the same person. Appears under Named people in the sidebar."
+            description: tr("Give a name to group this photo with others of the same person. Appears under Named people in the sidebar.", "Donnez un nom pour regrouper cette photo avec les autres de la même personne. Il apparaît sous Personnes nommées dans la barre latérale.")
         ) {
             EmptyView()
         } content: {
@@ -33,25 +33,25 @@ public struct PrismPersonTagRow: View {
                 HStack(spacing: 8) {
                     Image(systemName: "face.smiling")
                         .foregroundStyle(.secondary)
-                    Text(faceCount == 1 ? "1 face detected" : "\(faceCount) faces detected")
+                    Text(faceCount == 1 ? tr("1 face detected", "1 visage détecté") : tr("\(faceCount) faces detected", "\(faceCount) visages détectés"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
 
-                TextField("Name this person…", text: $draftName)
+                TextField(tr("Name this person…", "Nommer cette personne…"), text: $draftName)
                     .textFieldStyle(.roundedBorder)
                     .focused($isFocused)
                     .onSubmit(commit)
 
                 HStack(spacing: 8) {
-                    Button("Save name") { commit() }
+                    Button(tr("Save name", "Enregistrer le nom")) { commit() }
                         .buttonStyle(.borderedProminent)
                         .prismClickable()
                         .controlSize(.small)
                         .disabled(draftName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                     if !initialName.isEmpty {
-                        Button("Clear") {
+                        Button(tr("Clear", "Effacer")) {
                             draftName = ""
                             onCommit("")
                         }

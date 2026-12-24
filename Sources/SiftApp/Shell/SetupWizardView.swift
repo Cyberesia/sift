@@ -286,7 +286,7 @@ struct SetupWizardView: View {
                     Task { _ = await session.addSourceFolder(suggested: nil) }
                 }
                 Spacer()
-                Text(tr("\(bookmarks.folders.count) saved", "\(bookmarks.folders.count) enregistré(s)"))
+                Text(tr("\(bookmarks.folders.count) saved", "\(bookmarks.folders.count) \(frPlural(bookmarks.folders.count, "enregistré", "enregistrés"))"))
                     .font(.caption)
                     .foregroundStyle(PrismTheme.textTertiary)
             }

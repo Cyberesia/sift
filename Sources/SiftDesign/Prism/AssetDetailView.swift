@@ -25,7 +25,7 @@ public struct AssetDetailView: View {
             Text(asset.fileName)
                 .font(.headline)
                 .textSelection(.enabled)
-            Text(asset.sourceLabel)
+            Text(asset.shownSourceLabel)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -43,7 +43,7 @@ public struct AssetDetailView: View {
                 )
             }
             if !related.isEmpty {
-                Text("Similar photos")
+                Text(tr("Similar photos", "Photos semblables"))
                     .font(.subheadline.weight(.semibold))
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -68,15 +68,15 @@ public struct AssetDetailView: View {
     private var metadataGrid: some View {
         Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
             GridRow {
-                Text("Pipeline").foregroundStyle(.secondary)
+                Text(tr("Pipeline", "Classement")).foregroundStyle(.secondary)
                 Text(asset.pipeline.title)
             }
             GridRow {
-                Text("Categories").foregroundStyle(.secondary)
+                Text(tr("Categories", "Catégories")).foregroundStyle(.secondary)
                 Text(asset.topCategories.joined(separator: ", ").ifEmpty("—"))
             }
             GridRow {
-                Text("Faces").foregroundStyle(.secondary)
+                Text(tr("Faces", "Visages")).foregroundStyle(.secondary)
                 Text("\(asset.faceCount)")
             }
         }

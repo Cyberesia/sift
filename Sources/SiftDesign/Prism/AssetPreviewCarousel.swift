@@ -208,7 +208,7 @@ public struct AssetPreviewCarousel: View {
             Spacer()
             toolbarIconButton(
                 "sidebar.right",
-                help: showInspector ? "Hide inspector (⌘I)" : "Show inspector (⌘I)",
+                help: showInspector ? tr("Hide inspector (⌘I)", "Masquer les infos (⌘I)") : tr("Show inspector (⌘I)", "Afficher les infos (⌘I)"),
                 prominent: !showInspector
             ) {
                 toggleInspector()
@@ -218,12 +218,12 @@ public struct AssetPreviewCarousel: View {
 
             toolbarIconButton(
                 isFullscreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
-                help: isFullscreen ? "Exit fullscreen (F)" : "Fullscreen (F)"
+                help: isFullscreen ? tr("Exit fullscreen (F)", "Quitter le plein écran (F)") : tr("Fullscreen (F)", "Plein écran (F)")
             ) {
                 toggleFullscreen()
             }
 
-            toolbarIconButton("xmark.circle.fill", help: "Close (Esc)", action: onClose)
+            toolbarIconButton("xmark.circle.fill", help: tr("Close (Esc)", "Fermer (Échap)"), action: onClose)
         }
         .padding(.horizontal, 20)
         .padding(.top, 16)
@@ -254,7 +254,7 @@ public struct AssetPreviewCarousel: View {
         .padding(.trailing, 10)
         .padding(.top, 48)
         .prismClickable()
-        .help("Show inspector panel")
+        .help(tr("Show inspector panel", "Afficher le panneau d’infos"))
     }
 
     private var mainStage: some View {
@@ -331,14 +331,10 @@ public struct AssetPreviewCarousel: View {
     private var metadataPill: some View {
         Group {
             if let asset = currentAsset {
-                let sizeText: String = {
-                    if let imagePixelSize {
-                        return "\(Int(imagePixelSize.width))×\(Int(imagePixelSize.height))"
-                    }
-                    return asset.kind.displayName
-                }()
-                Text("\(sizeText) · \(asset.kind.displayName)")
+                let kind = asset.kind.displayName
+                Text(imagePixelSize.map { "\(Int($0.width))×\(Int($0.height)) · \(kind)" } ?? kind)
                     .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(.black.opacity(0.55)))
@@ -352,9 +348,9 @@ public struct AssetPreviewCarousel: View {
             VStack(alignment: .leading, spacing: 12) {
                 if let asset = currentAsset {
                     PrismSettingRow(
-                        title: "File",
+                        title: tr("File", "Fichier"),
                         icon: "doc",
-                        description: "Loaded from this path on disk (source folder until you move/copy to a destination)."
+                        description: tr("Loaded from this path on disk (source folder until you move/copy to a destination).", "Lu à cet endroit du disque : le dossier source, tant que vous ne l’avez pas déplacé ou copié.")
                     ) {
                         EmptyView()
                     } content: {
@@ -370,16 +366,16 @@ public struct AssetPreviewCarousel: View {
                     }
 
                     PrismSettingRow(
-                        title: "Pipeline",
+                        title: tr("Pipeline", "Classement"),
                         icon: "square.grid.2x2",
-                        description: "How Sift classified this item."
+                        description: tr("How Sift classified this item.", "Comment Sift a classé cet élément.")
                     ) {
                         Text(asset.pipeline.title)
                             .font(.caption.weight(.semibold))
                     }
 
                     PrismSettingRow(title: "Source", icon: "folder") {
-                        Text(asset.sourceLabel)
+                        Text(asset.shownSourceLabel)
                             .font(.caption)
                             .lineLimit(1)
                     }
@@ -400,7 +396,7 @@ public struct AssetPreviewCarousel: View {
                     }
 
                     if !asset.topCategories.isEmpty {
-                        PrismSettingRow(title: "Tags", icon: "tag") {
+                        PrismSettingRow(title: tr("Tags", "Étiquettes"), icon: "tag") {
                             FlowLayout(spacing: 6) {
                                 ForEach(asset.topCategories.prefix(8), id: \.self) { tag in
                                     HStack(spacing: 4) {
@@ -413,7 +409,7 @@ public struct AssetPreviewCarousel: View {
                                                 .font(.system(size: 8, weight: .bold))
                                         }
                                         .buttonStyle(.plain)
-                                        .help("Remove this label from future suggestions")
+                                        .help(tr("Remove this label from future suggestions", "Ne plus proposer cette étiquette"))
                                     }
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
@@ -426,25 +422,25 @@ public struct AssetPreviewCarousel: View {
                     PrismSettingRow(
                         title: "Actions",
                         icon: "hand.tap",
-                        description: "Organize and reveal on disk."
+                        description: tr("Organize and reveal on disk.", "Ranger, ou afficher sur le disque.")
                     ) {
                         EmptyView()
                     } content: {
                         VStack(spacing: 8) {
-                            inspectorAction("Show in Finder", icon: "folder") {
+                            inspectorAction(tr("Show in Finder", "Afficher dans le Finder"), icon: "folder") {
                                 onRevealInFinder(asset.fileURL)
                             }
-                            inspectorAction("Copy path", icon: "doc.on.doc") {
+                            inspectorAction(tr("Copy path", "Copier le chemin"), icon: "doc.on.doc") {
                                 onCopyPath(asset.fileURL.path)
                             }
                             if let onMoveToPhotos {
-                                inspectorAction("Move to Photos", icon: "photo", action: onMoveToPhotos)
+                                inspectorAction(tr("Move to Photos", "Déplacer vers Photos"), icon: "photo", action: onMoveToPhotos)
                             }
                             if let onMoveToVideos {
-                                inspectorAction("Move to Videos", icon: "film", action: onMoveToVideos)
+                                inspectorAction(tr("Move to Videos", "Déplacer vers Videos"), icon: "film", action: onMoveToVideos)
                             }
                             if let onMoveToGather {
-                                inspectorAction("Move to Gather", icon: "tray", action: onMoveToGather)
+                                inspectorAction(tr("Move to Gather", "Déplacer vers Gather"), icon: "tray", action: onMoveToGather)
                             }
                         }
                     }
@@ -563,8 +559,8 @@ public struct AssetPreviewCarousel: View {
 
         var help: String {
             switch self {
-            case .previous: "Previous (←)"
-            case .next: "Next (→)"
+            case .previous: tr("Previous (←)", "Précédent (←)")
+            case .next: tr("Next (→)", "Suivant (→)")
             }
         }
     }
@@ -802,7 +798,9 @@ struct FlowLayout: Layout {
         var frames: [CGRect] = []
 
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            var size = subview.sizeThatFits(.unspecified)
+            // An item wider than the row wraps inside it instead of running past the edge.
+            if size.width > maxWidth { size = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil)) }
             if x + size.width > maxWidth, x > 0 {
                 x = 0
                 y += rowHeight + spacing

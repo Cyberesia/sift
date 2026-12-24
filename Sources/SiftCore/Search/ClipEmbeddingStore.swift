@@ -22,7 +22,7 @@ public struct ClipWeightProgress: Sendable, Equatable {
     }
 
     public var statusLine: String {
-        "File \(fileIndex) of \(fileCount) · \(Self.megabytes(completedBytes)) of \(Self.megabytes(totalBytes)) MB"
+        tr("File \(fileIndex) of \(fileCount) · \(Self.megabytes(completedBytes)) of \(Self.megabytes(totalBytes)) MB", "Fichier \(fileIndex) sur \(fileCount) · \(Self.megabytes(completedBytes)) sur \(Self.megabytes(totalBytes)) Mo")
     }
 
     public static let starting = ClipWeightProgress(
@@ -50,8 +50,8 @@ public enum ClipEmbeddingError: Error, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .missingResource(let name): "Bundled CLIP resource is missing: \(name)"
-        case .invalidOutput: "The bundled CLIP model returned an invalid embedding."
+        case .missingResource(let name): tr("Bundled CLIP resource is missing: \(name)", "Un fichier du modèle CLIP manque : \(name)")
+        case .invalidOutput: tr("The bundled CLIP model returned an invalid embedding.", "Le modèle CLIP a donné un résultat inutilisable.")
         }
     }
 }

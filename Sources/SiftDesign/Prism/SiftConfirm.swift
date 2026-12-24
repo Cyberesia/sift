@@ -66,19 +66,19 @@ public struct SiftResetSheet: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Reset")
+            Text(tr("Reset", "Réinitialiser"))
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(PrismTheme.textPrimary)
-            Text("Choose what to clear. Nothing is erased until you confirm. Files already on this Mac are not deleted.")
+            Text(tr("Choose what to clear. Nothing is erased until you confirm. Files already on this Mac are not deleted.", "Choisissez ce qu’il faut effacer. Rien n’est effacé avant votre confirmation. Les fichiers de ce Mac ne sont pas supprimés."))
                 .font(.subheadline)
                 .foregroundStyle(PrismTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Toggle(isOn: $resetLibrary) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Library")
+                    Text(tr("Library", "Bibliothèque"))
                         .font(.body.weight(.semibold))
-                    Text("Erases the catalog, thumbnails, and transfer history. Photos, audio, video, and documents stay in their folders. Discover is empty until you scan again.")
+                    Text(tr("Erases the catalog, thumbnails, and transfer history. Photos, audio, video, and documents stay in their folders. Discover is empty until you scan again.", "Efface le catalogue, les vignettes et l’historique des transferts. Photos, audio, vidéos et documents restent dans leurs dossiers. Découvrir est vide jusqu’au prochain scan."))
                         .font(.caption)
                         .foregroundStyle(PrismTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -89,9 +89,9 @@ public struct SiftResetSheet: View {
 
             Toggle(isOn: $resetSettings) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Settings")
+                    Text(tr("Settings", "Réglages"))
                         .font(.body.weight(.semibold))
-                    Text("Forgets source folders, destinations, what to look for, and the move-or-copy choice. The Jev key stays in the Keychain.")
+                    Text(tr("Forgets source folders, destinations, what to look for, and the move-or-copy choice. The Jev key stays in the Keychain.", "Oublie les dossiers sources, les destinations, quoi chercher et le choix déplacer ou copier. La clé Jev reste dans le trousseau."))
                         .font(.caption)
                         .foregroundStyle(PrismTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -100,10 +100,10 @@ public struct SiftResetSheet: View {
             .toggleStyle(.switch)
 
             HStack {
-                Button("Cancel", action: onCancel)
+                Button(tr("Cancel", "Annuler"), action: onCancel)
                     .prismClickable()
                 Spacer()
-                Button("Reset what I chose", action: onConfirm)
+                Button(tr("Reset what I chose", "Effacer ce que j’ai choisi"), action: onConfirm)
                     .buttonStyle(.borderedProminent)
                     .disabled(!resetLibrary && !resetSettings)
                     .prismClickable()

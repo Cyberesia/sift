@@ -56,10 +56,10 @@ public final class IntelligenceCenter: ObservableObject {
         case .sift: return nil
         case .apple: return AppleOnDeviceJudge.unavailableReason
         case .localServer:
-            if URL(string: settings.localServerURL) == nil { return "The local server address is not a URL." }
+            if URL(string: settings.localServerURL) == nil { return tr("The local server address is not a URL.", "L’adresse du serveur local n’est pas une URL.") }
             return settings.localModel.isEmpty ? tr("Pick a model for the local server.", "Choisissez un modèle pour le serveur.") : nil
         case .claude: return claudeKeySaved ? nil : tr("Save a Claude API key to use Claude.", "Enregistrez une clé API Claude pour utiliser Claude.")
-        case .jev: return JevCredential.isConfigured ? nil : "Save a Jev key to use Jev."
+        case .jev: return JevCredential.isConfigured ? nil : tr("Save a Jev key to use Jev.", "Enregistrez une clé Jev pour utiliser Jev.")
         }
     }
 
@@ -101,7 +101,7 @@ public final class IntelligenceCenter: ObservableObject {
 
     /// One small request to prove the reader works.
     public func test() async {
-        lastTestResult = "Testing…"
+        lastTestResult = tr("Testing…", "Test en cours…")
         let judge = currentJudge()
         let sample = FileJudgementRequest(
             fileName: "Invoice_88231.pdf",
@@ -111,10 +111,14 @@ public final class IntelligenceCenter: ObservableObject {
         )
         do {
             let result = try await judge.judge(sample)
-            let values = result.fields.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")
-            lastTestResult = "\(judge.displayName) answered: \(result.matches == true ? "an invoice" : "not an invoice"). \(values)"
+            let frenchNames = ["vendor": "fournisseur", "amount": "montant"]
+            let values = result.fields.sorted { $0.key < $1.key }
+                .map { tr("\($0.key): \($0.value)", "\(frenchNames[$0.key] ?? $0.key) : \($0.value)") }
+                .joined(separator: ", ")
+            lastTestResult = tr("\(judge.displayName) answered: \(result.matches == true ? "an invoice" : "not an invoice"). \(values)",
+                                "\(judge.displayName) a répondu : \(result.matches == true ? "une facture" : "pas une facture"). \(values.prefix(1).uppercased())\(values.dropFirst())")
         } catch {
-            lastTestResult = "\(judge.displayName): \(error.localizedDescription)"
+            lastTestResult = tr("\(judge.displayName): \(error.localizedDescription)", "\(judge.displayName) : \(error.localizedDescription)")
         }
     }
 }

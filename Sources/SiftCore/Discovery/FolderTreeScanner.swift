@@ -119,7 +119,7 @@ public enum FolderTreeScanner {
                 SubfolderNode(
                     id: "",
                     relativePath: "",
-                    displayName: "This folder",
+                    displayName: tr("This folder", "Ce dossier"),
                     imageCount: rootImages,
                     videoCount: rootVideos
                 ),

@@ -9,7 +9,7 @@ public enum MediaKind: String, Codable, Sendable, CaseIterable {
     public var displayName: String {
         switch self {
         case .image: "Photo"
-        case .video: "Video"
+        case .video: tr("Video", "Vidéo")
         case .audio: "Audio"
         case .document: "Document"
         }

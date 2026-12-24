@@ -126,7 +126,7 @@ public struct ClaudeJudge: FileJudge {
     /// The text of a Messages API reply. A refusal is reported as such, never read as an answer.
     static func replyText(_ data: Data) throws -> String {
         guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw IntelligenceError.badResponse("not JSON")
+            throw IntelligenceError.badResponse(tr("not JSON", "ce n’est pas du JSON"))
         }
         if (object["stop_reason"] as? String) == "refusal" {
             throw IntelligenceError.refused
@@ -165,7 +165,7 @@ public struct LocalServerJudge: FileJudge {
     }
 
     public var displayName: String {
-        let server = LocalServerPreset.all.first { baseURL.absoluteString.hasPrefix($0.baseURL) }?.name ?? "Local model"
+        let server = LocalServerPreset.all.first { baseURL.absoluteString.hasPrefix($0.baseURL) }?.name ?? tr("Local model", "Modèle local")
         return model.isEmpty ? server : "\(server) · \(model)"
     }
 
@@ -193,7 +193,7 @@ public struct LocalServerJudge: FileJudge {
 
     func chat(system: String, user: String, schema: [String: Any], name: String) async throws -> String {
         guard !model.isEmpty else {
-            throw IntelligenceError.notConfigured("Choose a model for the local server in Settings.")
+            throw IntelligenceError.notConfigured(tr("Choose a model for the local server in Settings.", "Choisissez un modèle pour le serveur local dans les Réglages."))
         }
         var request = URLRequest(url: baseURL.appendingPathComponent("chat/completions"))
         request.httpMethod = "POST"
@@ -223,7 +223,7 @@ public struct LocalServerJudge: FileJudge {
         do {
             (data, response) = try await session.data(for: request)
         } catch let error as URLError where error.code == .cannotConnectToHost || error.code == .cannotFindHost {
-            throw IntelligenceError.unavailable("Nothing answers at \(baseURL.absoluteString). Start the server, then try again.")
+            throw IntelligenceError.unavailable(tr("Nothing answers at \(baseURL.absoluteString). Start the server, then try again.", "Rien ne répond à l’adresse \(baseURL.absoluteString). Démarrez le serveur, puis réessayez."))
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
@@ -275,16 +275,16 @@ public struct AppleOnDeviceJudge: FileJudge {
                 return nil
             case .unavailable(let reason):
                 switch reason {
-                case .deviceNotEligible: return "This Mac cannot run Apple Intelligence."
-                case .appleIntelligenceNotEnabled: return "Turn on Apple Intelligence in System Settings."
-                case .modelNotReady: return "Apple Intelligence is still downloading its model."
-                @unknown default: return "Apple Intelligence is not available."
+                case .deviceNotEligible: return tr("This Mac cannot run Apple Intelligence.", "Ce Mac ne peut pas utiliser Apple Intelligence.")
+                case .appleIntelligenceNotEnabled: return tr("Turn on Apple Intelligence in System Settings.", "Activez Apple Intelligence dans Réglages Système.")
+                case .modelNotReady: return tr("Apple Intelligence is still downloading its model.", "Apple Intelligence télécharge encore son modèle.")
+                @unknown default: return tr("Apple Intelligence is not available.", "Apple Intelligence n’est pas disponible.")
                 }
             }
         }
-        return "Apple Intelligence needs macOS 26."
+        return tr("Apple Intelligence needs macOS 26.", "Apple Intelligence demande macOS 26.")
         #else
-        return "This build of Sift was made without Apple Intelligence."
+        return tr("This build of Sift was made without Apple Intelligence.", "Cette copie de Sift a été construite sans Apple Intelligence.")
         #endif
     }
 
@@ -312,7 +312,7 @@ public struct AppleOnDeviceJudge: FileJudge {
             return response.content
         }
         #endif
-        throw IntelligenceError.unavailable("Apple Intelligence needs macOS 26.")
+        throw IntelligenceError.unavailable(tr("Apple Intelligence needs macOS 26.", "Apple Intelligence demande macOS 26."))
     }
 }
 
@@ -330,12 +330,12 @@ public struct JevJudge: FileJudge {
         let state = "File name: \(request.fileName)\nOpening text: \(String(request.text.prefix(1_500)))"
         guard let scores = try await JevClient.askNouls(state: state, questions: ["fits": "Is this file \(check)?"]),
               let score = scores["fits"] else {
-            throw IntelligenceError.notConfigured("Save a Jev key in Settings, or pick another reader.")
+            throw IntelligenceError.notConfigured(tr("Save a Jev key in Settings, or pick another reader.", "Enregistrez une clé Jev dans les Réglages, ou choisissez un autre lecteur."))
         }
         let fits = score >= 0.5
         return FileJudgement(
             matches: fits,
-            reason: fits ? local.reason : "Jev: not \(check)",
+            reason: fits ? local.reason : tr("Jev: not \(check)", "Jev : ce n’est pas \(check)"),
             fields: local.fields,
             answeredBy: "Jev + Sift"
         )

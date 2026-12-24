@@ -71,14 +71,14 @@ public struct FolderSourcesPanel: View {
     private var panelContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             if style == .shell {
-                Text("Source folders")
+                Text(tr("Source folders", "Dossiers sources"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
             }
 
             if folders.isEmpty {
-                Text("No source folders yet.")
+                Text(tr("No source folders yet.", "Pas encore de dossier source."))
                     .font(style == .settings ? .body : .subheadline)
                     .foregroundStyle(
                         style == .settings ? AnyShapeStyle(.secondary) : AnyShapeStyle(PrismTheme.textTertiary)
@@ -106,7 +106,7 @@ public struct FolderSourcesPanel: View {
     private var footerCopy: String {
         Self.copy(
             "Sift scans these folders and lists what it finds. Files stay where they are until you Move or Copy them. Forget folder only removes the folder from this list.",
-            "Sift scanne ces dossiers et liste ce qu’il trouve. Les fichiers restent où ils sont jusqu’à un Move ou un Copy. Oublier le dossier ne retire le dossier que de cette liste."
+            "Sift scanne ces dossiers et liste ce qu’il trouve. Les fichiers restent où ils sont tant que vous ne choisissez pas de les déplacer ou de les copier. Oublier le dossier ne retire le dossier que de cette liste."
         )
     }
 
@@ -121,7 +121,7 @@ public struct FolderSourcesPanel: View {
                     .foregroundStyle(style == .settings ? AnyShapeStyle(.primary) : AnyShapeStyle(PrismTheme.textPrimary))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(folder.includeSubfolders ? "Includes subfolders" : "This folder only")
+                Text(folder.includeSubfolders ? tr("Includes subfolders", "Inclut les sous-dossiers") : tr("This folder only", "Ce dossier seulement"))
                     .font(.caption)
                     .foregroundStyle(style == .settings ? AnyShapeStyle(.secondary) : AnyShapeStyle(PrismTheme.textTertiary))
                 if onSetIncludeSubfolders != nil {
@@ -186,11 +186,11 @@ public struct FolderSourcesPanel: View {
                 .prismClickable()
             }
             if let onReplace {
-                Button("Change…") {
+                Button(tr("Change…", "Changer…")) {
                     onReplace(folder.id)
                 }
                 .controlSize(.small)
-                .help("Choose a replacement location and rebuild this part of the catalog")
+                .help(tr("Choose a replacement location and rebuild this part of the catalog", "Choisir un autre emplacement et refaire cette partie du catalogue"))
                 .prismClickable()
             }
             Button(Self.copy("Forget folder", "Oublier le dossier"), role: .destructive) {
@@ -231,11 +231,11 @@ public struct FolderSourcesPanel: View {
                         .font(.caption2.weight(.bold))
                     Text(Self.copy(
                         "In the catalog: \(composition.total) files · \(composition.extensions.count) types",
-                        "Au catalogue : \(composition.total) fichiers · \(composition.extensions.count) types"
+                        "Au catalogue : \(composition.total.grouped) \(frPlural(composition.total, "fichier", "fichiers")) · \(composition.extensions.count) \(frPlural(composition.extensions.count, "type", "types"))"
                     ))
                     .font(.caption.weight(.medium))
                     if composition.unanalyzed > 0 {
-                        Text(Self.copy("\(composition.unanalyzed) not analyzed yet", "\(composition.unanalyzed) pas encore analysés"))
+                        Text(Self.copy("\(composition.unanalyzed) not analyzed yet", "\(composition.unanalyzed.grouped) pas encore \(frPlural(composition.unanalyzed, "analysé", "analysés"))"))
                             .font(.caption2)
                             .foregroundStyle(PrismTheme.textTertiary)
                     }
@@ -308,9 +308,10 @@ public struct FolderSourcesPanel: View {
     }
 
     private func periodCaption(_ composition: CatalogComposition) -> String {
-        let size = ByteCountFormatter.string(fromByteCount: composition.totalBytes, countStyle: .file)
+        let size = composition.totalBytes.fileSize
         guard let earliest = composition.earliest, let latest = composition.latest else { return size }
         let formatter = DateFormatter()
+        formatter.locale = SiftLanguage.locale
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
         return "\(size) · \(formatter.string(from: earliest)) – \(formatter.string(from: latest))"

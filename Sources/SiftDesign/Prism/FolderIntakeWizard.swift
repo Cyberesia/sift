@@ -30,7 +30,7 @@ public struct FolderIntakeWizard: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Add “\(folderName)”")
+            Text(tr("Add “\(folderName)”", "Ajouter « \(folderName) »"))
                 .font(.title2.weight(.semibold))
 
             if step == 0 {
@@ -42,11 +42,11 @@ public struct FolderIntakeWizard: View {
             }
 
             HStack {
-                Button("Cancel", role: .cancel, action: onCancel)
+                Button(tr("Cancel", "Annuler"), role: .cancel, action: onCancel)
                     .prismClickable()
                 Spacer()
                 if step > 0 {
-                    Button("Back") {
+                    Button(tr("Back", "Retour")) {
                         step -= 1
                         if step == 0 {
                             syncSelectionForSubfolderStep()
@@ -54,7 +54,7 @@ public struct FolderIntakeWizard: View {
                     }
                     .prismClickable()
                 }
-                Button(step < 2 ? "Continue" : "Continue to destination") {
+                Button(step < 2 ? tr("Continue", "Continuer") : tr("Continue to destination", "Continuer vers la destination")) {
                     advanceStep()
                 }
                 .buttonStyle(.borderedProminent)
@@ -107,25 +107,25 @@ public struct FolderIntakeWizard: View {
 
     private var overviewStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("We’ll scan this folder structure and help you collect scattered media.")
+            Text(tr("We’ll scan this folder structure and help you collect scattered media.", "Sift va parcourir ce dossier et vous aider à rassembler les médias éparpillés."))
                 .foregroundStyle(.secondary)
 
             rootSummaryRow
 
             HStack(spacing: 16) {
-                statCard("\(estimate.totalImages)", label: "Photos")
-                statCard("\(estimate.totalVideos)", label: "Videos")
-                statCard(byteLabel(estimate.totalBytes), label: "Estimated size")
+                statCard(estimate.totalImages.grouped, label: "Photos")
+                statCard(estimate.totalVideos.grouped, label: tr("Videos", "Vidéos"))
+                statCard(byteLabel(estimate.totalBytes), label: tr("Estimated size", "Taille estimée"))
             }
 
             if includeSubfolders, subfolderOnlyCount > 0 {
-                Text("Including \(subfolderOnlyCount) subfolder(s) with media.")
+                Text(tr("Including \(subfolderOnlyCount) subfolder(s) with media.", "Avec \(subfolderOnlyCount) \(frPlural(subfolderOnlyCount, "sous-dossier qui contient", "sous-dossiers qui contiennent")) des médias."))
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }
 
             Toggle(isOn: $includeSubfolders) {
-                Text("Look inside subfolders")
+                Text(tr("Look inside subfolders", "Regarder dans les sous-dossiers"))
             }
             .toggleStyle(.switch)
             .prismClickable()
@@ -137,9 +137,9 @@ public struct FolderIntakeWizard: View {
             Image(systemName: "folder")
                 .foregroundStyle(.secondary)
             if estimate.hasRootMedia {
-                Text("In this folder: \(estimate.rootImages) photos, \(estimate.rootVideos) videos")
+                Text(tr("In this folder: ", "Dans ce dossier : ") + "\(photoCount(estimate.rootImages)), \(videoCount(estimate.rootVideos))")
             } else {
-                Text("No photos or videos directly in this folder")
+                Text(tr("No photos or videos directly in this folder", "Pas de photo ni de vidéo directement dans ce dossier"))
             }
         }
         .font(.subheadline)
@@ -151,21 +151,21 @@ public struct FolderIntakeWizard: View {
     private var subfolderStep: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !includeSubfolders {
-                Text("Only files in “\(folderName)” will be scanned. Select subfolders below to include them.")
+                Text(tr("Only files in “\(folderName)” will be scanned. Select subfolders below to include them.", "Seuls les fichiers de « \(folderName) » seront scannés. Cochez des sous-dossiers ci-dessous pour les inclure."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            TextField("Search subfolders", text: $search)
+            TextField(tr("Search subfolders", "Chercher un sous-dossier"), text: $search)
                 .textFieldStyle(.roundedBorder)
 
             HStack {
-                Button("Select all") {
+                Button(tr("Select all", "Tout sélectionner")) {
                     includeSubfolders = true
                     syncSelectionForSubfolderStep()
                 }
                 .prismClickable()
-                Button("Root only") {
+                Button(tr("Root only", "Racine seule")) {
                     includeSubfolders = false
                     syncSelectionForSubfolderStep()
                 }
@@ -190,7 +190,7 @@ public struct FolderIntakeWizard: View {
     private var confirmStep: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(confirmSummary)
-            Text("Next: choose a destination folder with Photos, Videos, and Gather zones.")
+            Text(tr("Next: choose a destination folder with Photos, Videos, and Gather zones.", "Ensuite : choisir un dossier de destination, avec les zones Photos, Videos et Gather."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -198,17 +198,17 @@ public struct FolderIntakeWizard: View {
 
     private var confirmSummary: String {
         if !includeSubfolders {
-            return "Ready to scan this folder only (\(estimate.rootMedia) file(s))."
+            return tr("Ready to scan this folder only (\(estimate.rootMedia) file(s)).", "Prêt à scanner ce dossier seulement (\(estimate.rootMedia.grouped) \(frPlural(estimate.rootMedia, "fichier", "fichiers"))).")
         }
         let count = selectedPaths.isEmpty ? allSelectablePaths().count : selectedPaths.count
-        return "Ready to collect from \(count) location(s)."
+        return tr("Ready to collect from \(count) location(s).", "Prêt à parcourir \(count) \(frPlural(count, "emplacement", "emplacements")).")
     }
 
     private var rootNode: SubfolderNode {
         SubfolderNode(
             id: rootPath,
             relativePath: rootPath,
-            displayName: "This folder",
+            displayName: tr("This folder", "Ce dossier"),
             imageCount: estimate.rootImages,
             videoCount: estimate.rootVideos
         )
@@ -247,9 +247,17 @@ public struct FolderIntakeWizard: View {
 
     private func mediaCountLabel(_ node: SubfolderNode) -> String {
         var parts: [String] = []
-        if node.imageCount > 0 { parts.append("\(node.imageCount) photos") }
-        if node.videoCount > 0 { parts.append("\(node.videoCount) videos") }
+        if node.imageCount > 0 { parts.append(photoCount(node.imageCount)) }
+        if node.videoCount > 0 { parts.append(videoCount(node.videoCount)) }
         return parts.isEmpty ? "0" : parts.joined(separator: ", ")
+    }
+
+    private func photoCount(_ count: Int) -> String {
+        "\(count.grouped) " + tr("photos", frPlural(count, "photo", "photos"))
+    }
+
+    private func videoCount(_ count: Int) -> String {
+        "\(count.grouped) " + tr("videos", frPlural(count, "vidéo", "vidéos"))
     }
 
     private func statCard(_ value: String, label: String) -> some View {
@@ -262,11 +270,7 @@ public struct FolderIntakeWizard: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(PrismTheme.wash.opacity(0.08)))
     }
 
-    private func byteLabel(_ bytes: Int64) -> String {
-        let formatter = ByteCountFormatter()
-        formatter.countStyle = .file
-        return formatter.string(fromByteCount: bytes)
-    }
+    private func byteLabel(_ bytes: Int64) -> String { bytes.fileSize }
 
     private var rootPath: String { "" }
 

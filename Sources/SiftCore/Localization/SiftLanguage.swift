@@ -37,11 +37,31 @@ public enum SiftLanguage: String, CaseIterable, Identifiable, Sendable {
 }
 
 extension SiftLanguage {
-    /// For dates shown inside a sentence, so "Ajouté le" is followed by a French date whatever the Mac's language is.
+    /// For dates, counts and sizes shown inside a sentence, so "Ajouté le" is followed by a French date whatever the Mac's language is.
     public static var locale: Locale {
-        guard isFrench, Locale.current.language.languageCode?.identifier != "fr" else { return .current }
-        return Locale(identifier: "fr_FR")
+        let macIsFrench = Locale.current.language.languageCode?.identifier == "fr"
+        if isFrench { return macIsFrench ? .current : Locale(identifier: "fr_FR") }
+        return macIsFrench ? Locale(identifier: "en_\(Locale.current.region?.identifier ?? "US")") : .current
     }
+}
+
+extension Int {
+    /// "12,345" in English, "12 345" in French.
+    public var grouped: String { formatted(.number.locale(SiftLanguage.locale)) }
+}
+
+extension Int64 {
+    /// "12.4 MB" in English, "12,4 Mo" in French.
+    public var fileSize: String {
+        let locale = SiftLanguage.locale
+        if locale == .current { return ByteCountFormatter.string(fromByteCount: self, countStyle: .file) }
+        return formatted(ByteCountFormatStyle(style: .file, locale: locale))
+    }
+}
+
+/// French keeps the singular for 0 and 1: "0 fichier", "1 fichier", "2 fichiers".
+public func frPlural(_ count: Int, _ one: String, _ many: String) -> String {
+    abs(count) < 2 ? one : many
 }
 
 /// English or French copy, picked by the language in Settings.

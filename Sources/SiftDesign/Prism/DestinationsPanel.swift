@@ -31,13 +31,13 @@ public struct DestinationsPanel: View {
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
                 Spacer()
-                Button("Add destination…", action: onAdd)
+                Button(tr("Add destination…", "Ajouter une destination…"), action: onAdd)
                     .font(.caption.weight(.semibold))
                     .prismClickable()
             }
 
             if destinations.isEmpty {
-                Text("Add the folder files should go inside.")
+                Text(tr("Add the folder files should go inside.", "Ajoutez le dossier où les fichiers doivent aller."))
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             } else {
@@ -46,7 +46,7 @@ public struct DestinationsPanel: View {
                 }
             }
 
-            Text("The selected folder is where files go. They are placed inside it, not next to it.")
+            Text(tr("The selected folder is where files go. They are placed inside it, not next to it.", "Les fichiers vont dans le dossier sélectionné. Ils sont placés dedans, pas à côté."))
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
         }
@@ -75,11 +75,11 @@ public struct DestinationsPanel: View {
             .buttonStyle(.plain)
             .prismClickable()
 
-            Button("Remove", role: .destructive) {
+            Button(tr("Remove", "Retirer"), role: .destructive) {
                 confirm = SiftConfirm(
-                    title: "Forget \(dest.displayName)?",
-                    message: "Sift will no longer organize into this folder. Files already there stay on disk.",
-                    confirmTitle: "Forget destination"
+                    title: tr("Forget \(dest.displayName)?", "Oublier \(dest.displayName) ?"),
+                    message: tr("Sift will no longer organize into this folder. Files already there stay on disk.", "Sift ne rangera plus rien dans ce dossier. Les fichiers déjà là restent sur le disque."),
+                    confirmTitle: tr("Forget destination", "Oublier la destination")
                 ) {
                     onRemove(dest.id)
                 }

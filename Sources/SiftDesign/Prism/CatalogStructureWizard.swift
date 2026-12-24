@@ -28,11 +28,11 @@ public struct CatalogStructureWizard: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Label("Folders inside the destination", systemImage: "wand.and.stars")
+            Label(tr("Folders inside the destination", "Dossiers dans la destination"), systemImage: "wand.and.stars")
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(PrismTheme.textPrimary)
 
-            Text("Turn on the folders you want. Sift creates only those empty folders inside the destination. No file is moved or copied in this step.")
+            Text(tr("Turn on the folders you want. Sift creates only those empty folders inside the destination. No file is moved or copied in this step.", "Cochez les dossiers voulus. Sift ne crée que ces dossiers vides dans la destination. Aucun fichier n’est déplacé ni copié à cette étape."))
                 .font(.subheadline)
                 .foregroundStyle(PrismTheme.textSecondary)
 
@@ -75,7 +75,7 @@ public struct CatalogStructureWizard: View {
                         .lineLimit(2)
                 }
                 Spacer()
-                Button(activeDestinationName.isEmpty ? "Choose folder…" : "Change folder…", action: onChooseDestination)
+                Button(activeDestinationName.isEmpty ? tr("Choose folder…", "Choisir un dossier…") : tr("Change folder…", "Changer de dossier…"), action: onChooseDestination)
                     .buttonStyle(.bordered)
                     .prismClickable()
             }
@@ -83,17 +83,17 @@ public struct CatalogStructureWizard: View {
             .background(PrismTheme.surfaceMuted.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
 
             HStack {
-                Button("Not now", action: onClose)
+                Button(tr("Not now", "Pas maintenant"), action: onClose)
                     .prismClickable()
                 Spacer()
-                Button("Create the selected folders") {
+                Button(tr("Create the selected folders", "Créer les dossiers sélectionnés")) {
                     let names = selectedFolders.sorted().joined(separator: ", ")
                     confirm = SiftConfirm(
-                        title: "Create these folders?",
+                        title: tr("Create these folders?", "Créer ces dossiers ?"),
                         message: names.isEmpty
-                            ? "No folder is selected."
-                            : "Empty folders are created inside \(activeDestinationName): \(names). No file is moved.",
-                        confirmTitle: "Create folders",
+                            ? tr("No folder is selected.", "Aucun dossier n’est sélectionné.")
+                            : tr("Empty folders are created inside \(activeDestinationName): \(names). No file is moved.", "Des dossiers vides sont créés dans \(activeDestinationName) : \(names). Aucun fichier n’est déplacé."),
+                        confirmTitle: tr("Create folders", "Créer les dossiers"),
                         destructive: false,
                         run: onCreateStructure
                     )
@@ -110,9 +110,9 @@ public struct CatalogStructureWizard: View {
     }
 
     private var destinationCaption: String {
-        if activeDestinationName.isEmpty { return "Not chosen yet" }
-        if destinationPath.isEmpty { return "Inside “\(activeDestinationName)”" }
-        return "Inside “\(activeDestinationName)” — \(destinationPath)"
+        if activeDestinationName.isEmpty { return tr("Not chosen yet", "Pas encore choisie") }
+        if destinationPath.isEmpty { return tr("Inside “\(activeDestinationName)”", "Dans « \(activeDestinationName) »") }
+        return tr("Inside “\(activeDestinationName)” — \(destinationPath)", "Dans « \(activeDestinationName) » — \(destinationPath)")
     }
 
     private func icon(for folder: String) -> String {

@@ -72,7 +72,7 @@ public final class TransferJournal {
 
     private func restoreMovedFile(_ record: TransferRecord, fileManager: FileManager) throws {
         if fileManager.fileExists(atPath: record.sourcePath) {
-            throw FileTransferError.transferFailed("Original path already exists.")
+            throw FileTransferError.transferFailed(tr("Original path already exists.", "Un fichier existe déjà à l’emplacement d’origine."))
         }
         try fileManager.createDirectory(
             at: URL(fileURLWithPath: record.sourcePath).deletingLastPathComponent(),

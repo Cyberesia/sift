@@ -1,3 +1,4 @@
+import SiftCore
 import SwiftUI
 
 public struct OnboardingEmptyState: View {
@@ -22,25 +23,25 @@ public struct OnboardingEmptyState: View {
                 .foregroundStyle(PrismTheme.accentGradient)
                 .shadow(color: PrismTheme.accentGlow, radius: 16, y: 4)
             VStack(spacing: 8) {
-                Text("Find files on this Mac")
+                Text(tr("Find files on this Mac", "Trouver des fichiers sur ce Mac"))
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundStyle(PrismTheme.textPrimary)
-                Text("Start by making a catalog of photos, video, and audio.\nEvery file stays where it is until you choose to move or copy it.")
+                Text(tr("Start by making a catalog of photos, video, and audio.\nEvery file stays where it is until you choose to move or copy it.", "Commencez par un catalogue de vos photos, vidéos et audio.\nChaque fichier reste où il est tant que vous ne choisissez pas de le déplacer ou de le copier."))
                     .font(.subheadline)
                     .foregroundStyle(PrismTheme.textSecondary)
                     .multilineTextAlignment(.center)
             }
             VStack(spacing: 10) {
-                Button("Scan this Mac", action: onScanMac)
+                Button(tr("Scan this Mac", "Scanner ce Mac"), action: onScanMac)
                     .buttonStyle(.borderedProminent)
                     .tint(PrismTheme.accent)
                     .prismClickable()
                 HStack(spacing: 14) {
-                    Button("Choose folders", action: onChooseLocations)
+                    Button(tr("Choose folders", "Choisir des dossiers"), action: onChooseLocations)
                         .buttonStyle(.bordered)
                         .tint(PrismTheme.textSecondary)
                         .prismClickable()
-                    Button("Photos Library", action: onEnablePhotos)
+                    Button(tr("Photos Library", "Photothèque"), action: onEnablePhotos)
                         .buttonStyle(.bordered)
                         .tint(PrismTheme.textSecondary)
                         .prismClickable()

@@ -135,7 +135,7 @@ public enum LibraryBrowseFilter {
         public init(relativePath: String, assetCount: Int) {
             self.relativePath = relativePath
             self.id = relativePath.isEmpty ? "__root__" : relativePath
-            self.title = relativePath.isEmpty ? "All in source" : relativePath
+            self.title = relativePath.isEmpty ? tr("All in source", "Tout le dossier") : relativePath
             self.assetCount = assetCount
         }
     }

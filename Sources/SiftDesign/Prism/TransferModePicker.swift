@@ -32,12 +32,12 @@ public struct TransferModePicker: View {
 
     private var workspaceBody: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("When organizing files")
+            Text(tr("When organizing files", "Pour ranger les fichiers"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
 
-            Picker("Transfer mode", selection: $mode) {
+            Picker(tr("Transfer mode", "Mode de transfert"), selection: $mode) {
                 ForEach(FileTransferMode.allCases) { option in
                     Text(option.shortLabel).tag(option)
                 }

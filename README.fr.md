@@ -91,32 +91,32 @@ Une configuration en six étapes s’ouvre au premier lancement : langue et appa
 
 ### Apparence et langue
 
-Six skins (Citadel, Ocean, Forest, Dune, Orchid, Graphite), clair, sombre ou comme le Mac, et quatre tailles d’interface. L’interface parle anglais et français ; les écrans pas encore traduits restent en anglais, et [les traductions sont bienvenues](./CONTRIBUTING.md#translations). Les Réglages s’ouvrent par-dessus la fenêtre, avec une barre latérale et un bouton Retour.
+Six skins (Citadel, Ocean, Forest, Dune, Orchid, Graphite), clair, sombre ou comme le Mac, et quatre tailles d’interface. L’interface parle anglais et français, et [les corrections sont bienvenues](./CONTRIBUTING.md#translations). Les mots que Sift trouve dans les images restent en anglais. Les Réglages s’ouvrent par-dessus la fenêtre, avec une barre latérale et un bouton Retour.
 
 ### Découvrir
 
-Choisissez quoi chercher — photos, vidéos, audio, documents — puis scannez ce Mac ou des dossiers. « Look again » nomme les dossiers enregistrés avant de démarrer. La ligne de progression nomme les types cochés. Un changement plus tard dans un dossier enregistré ne vérifie que ces fichiers. Un parcours complet de Téléchargements, ou d’un autre dossier, n’a lieu que si vous le demandez.
+Choisissez quoi chercher — photos, vidéos, audio, documents — puis scannez ce Mac ou des dossiers. « Scanner les dossiers enregistrés » nomme ces dossiers avant de démarrer. La ligne de progression nomme les types cochés. Un changement plus tard dans un dossier enregistré ne vérifie que ces fichiers. Un parcours complet de Téléchargements, ou d’un autre dossier, n’a lieu que si vous le demandez.
 
 Les types de documents sont docx, xlsx, pptx, pdf, csv, md, mdx, txt et rtf. Les fichiers déjà au catalogue restent si vous rétrécissez le scan suivant. Les arbres de développement, dépendances, apps, caches et dossiers système sont ignorés.
 
 ### Bibliothèque
 
-Grille, liste et Garden. Survoler un élément ouvre sa carte sans ouvrir le grand lecteur. Un clic ouvre le lecteur.
+Grille, Liste et Jardin. Survoler un élément ouvre sa carte sans ouvrir le grand lecteur. Un clic ouvre le lecteur.
 
 Les tuiles audio montrent une forme d’onde et le nom du fichier, avec un lecteur dans la carte. La vidéo se lit dans la carte. Les documents s’ouvrent dans Quick Look, y compris les fichiers Office et les PDF. Les photos gardent leur image. Les documents et l’audio affichent la date d’entrée dans le catalogue.
 
-Garden est une vue spatiale du même catalogue, en quatre dispositions : Orbit, Spiral, Depth et Drift. Défilez ou glissez pour avancer, cliquez une photo pour l’inspecter. Sift retient la dernière disposition. La barre latérale reste calme : types de médias et personnes que vous avez acceptées.
+Jardin est une vue spatiale du même catalogue, en quatre dispositions : Orbite, Spirale, Profondeur et Dérive. Défilez ou glissez pour avancer, cliquez une photo pour l’inspecter. Sift retient la dernière disposition. La barre latérale reste calme : types de médias et personnes que vous avez acceptées.
 
-### Revue
+### Revue IA
 
-Suggestions de personnes et groupes de doublons. Accepter ajoute une personne à la barre latérale. Ignorer masque une carte. Ni l’un ni l’autre ne supprime un fichier. Mettre les extras d’un doublon à la corbeille demande une confirmation, puis ne retire que ces lignes du catalogue.
+Suggestions de personnes et groupes de doublons. Accepter ajoute une personne à la barre latérale. Écarter masque une carte. Ni l’un ni l’autre ne supprime un fichier. Mettre les doubles à la corbeille demande une confirmation, puis ne retire que ces lignes du catalogue.
 
 ### Organiser
 
 Trois étapes, et rien ne part avant le dernier bouton.
 
 1. **Où** — choisissez le dossier dans lequel les fichiers doivent entrer. Sift écrit dedans, pas dans le dossier au-dessus.
-2. **Originaux** — choisissez Move, Copy, ou Copy puis demander. Copy n’est pas supposé. Le bouton dit le verbe et le nom du dossier.
+2. **Originaux** — choisissez Déplacer, Copier, ou Copier, puis demander. Rien n’est choisi d’avance. Le bouton dit le verbe et le nom du dossier.
 3. **Relecture** — les fichiers en attente, ceux déjà dans le dossier, et les originaux qui ont encore une copie sont comptés à part.
 
 Vous pouvez activer les dossiers vides à créer (Photos, Videos, Music & Audio, et les autres) avant qu’un fichier ne bouge. Les transferts récents peuvent être annulés dans Réglages quand le chemin d’origine existe encore.
@@ -127,7 +127,7 @@ Une règle se lit comme un court bloc, une ligne colorée par partie : *quand un
 
 Des modèles couvrent factures, contrats, fiches de paie, relevés bancaires, captures, installeurs et grosses vidéos ; chaque règle se modifie, se réordonne ou se supprime, et vous pouvez décrire les vôtres. Les règles sont vérifiées de haut en bas et seule la première qui convient agit sur un fichier. Avant d’activer une règle, Sift liste les fichiers déjà présents et ce qui arriverait à chacun. Les nouveaux fichiers retenus attendent dans **À valider**, ou sont rangés seuls ; l’**Historique** liste chaque changement avec Annuler. Les règles tournent tant que Sift est ouvert, y compris depuis la barre de menus fenêtre fermée.
 
-Qui lit les fichiers, c’est vous qui choisissez, dans Réglages › Who reads files for rules :
+Qui lit les fichiers, c’est vous qui choisissez, dans Réglages › Qui lit les fichiers pour les règles :
 
 | Lecteur | Où va le texte |
 | :-- | :-- |
@@ -179,7 +179,7 @@ Les fichiers bureautique, PDF et texte sont lus localement. Dans la bibliothèqu
 
 > [!NOTE]
 >
-> **Prérequis :** macOS 15 ou plus récent. Apple Silicon recommandé. La cible iOS dans `Sources/SiftIOS` n’est pas encore une app livrée.
+> **Prérequis :** un Mac avec puce Apple Silicon (M1 ou plus récente) et macOS 15 ou plus récent. Le téléchargement ne s’ouvre pas sur un Mac Intel. La cible iOS dans `Sources/SiftIOS` n’est pas encore une app livrée.
 
 <br/>
 
@@ -228,7 +228,7 @@ L’indexation, Vision, CLIP et la lecture des documents tournent sur ce Mac.
 
 Sans clé, ou si la réponse est peu sûre, le résultat local reste. Les réglages décrivent la même limite.
 
-Réinitialiser le catalogue sans toucher aux originaux : **Réglages → Maintenance → Reset library & settings…**
+Réinitialiser le catalogue sans toucher aux originaux : **Réglages → Maintenance → Réinitialiser bibliothèque et réglages…**
 
 [![][back-to-top]](#readme-top)
 

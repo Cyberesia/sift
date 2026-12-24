@@ -1,0 +1,2 @@
+/* Affiché par macOS la première fois que Sift demande la photothèque. */
+"NSPhotoLibraryUsageDescription" = "Sift indexe votre photothèque sur ce Mac pour la ranger et proposer des collections. Rien ne quitte votre appareil.";

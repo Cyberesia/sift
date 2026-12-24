@@ -15,6 +15,73 @@ import Testing
     #expect(command.folder == "Photos")
 }
 
+/// Sift writes these sentences itself when formats are switched off in a source folder, then reads them back.
+@Test func parserLeavesOutEveryFormatOfTheList() {
+    for text in [
+        "Organize jpg, mov in 100LEICA, leave out gif, heic, png",
+        "Ranger jpg, mov de 100LEICA, laisser gif, heic, png",
+        "range les jpg et les mov, laisse les gif, les heic et les png",
+    ] {
+        let command = AssistantParser.parse(text, knownExtensions: ["jpg", "mov", "gif", "heic", "png"], sources: ["100LEICA"])
+        #expect(command.included == ["jpg", "mov"], "\(text)")
+        #expect(command.excluded == ["gif", "heic", "png"], "\(text)")
+    }
+    let resumed = AssistantParser.parse("laisse les png, range les jpg dans Photos", knownExtensions: ["jpg", "png"])
+    #expect(resumed.included == ["jpg"])
+    #expect(resumed.excluded == ["png"])
+}
+
+/// The examples shown in the empty field have to do what they say, in both languages.
+@Test func examplesShownInTheFieldAreUnderstood() {
+    let examples: [(String, AssistantIntent)] = [
+        ("pictures with dogs", .find), ("scan this Mac", .scan), ("move videos into Videos", .organizeByType),
+        ("only the jpg", .slice), ("move these files into Photos", .organizeByType),
+        ("photos de chiens", .find), ("only the photos", .slice), ("les photos et les vidéos", .slice),
+        ("les factures", .find), ("scanner ce Mac", .scan), ("ranger les jpg dans Photos", .organizeByType),
+        ("seulement les jpg", .slice), ("déplacer ces fichiers dans Photos", .organizeByType),
+        ("Ranger les fichiers de 100LEICA", .organizeByType),
+    ]
+    for (text, intent) in examples {
+        let command = AssistantParser.parse(text, sources: ["100LEICA"], folders: FileTransferCoordinator.suggestedCatalogFolders)
+        let result = AssistantOfflineClassifier.classify(text, command: command)
+        #expect(result.value == intent, "\(text)")
+        #expect(result.confidence >= AssistantDecide.commitAt, "\(text)")
+    }
+}
+
+/// "move videos into Videos" is an example Sift shows. It has to take the videos, not every file.
+@Test func aFolderNamedAfterAKindKeepsTheKind() {
+    for (text, kind, folder) in [
+        ("move videos into Videos", MediaKind.video, "Videos"),
+        ("déplacer les vidéos dans Vidéos", .video, "Videos"),
+        ("range les photos dans le dossier Photos", .image, "Photos"),
+        ("put the photos in Photos, leave out gif", .image, "Photos"),
+    ] {
+        let command = AssistantParser.parse(text, sources: ["Pictures", "Downloads"], folders: FileTransferCoordinator.suggestedCatalogFolders)
+        #expect(command.folder == folder, "\(text)")
+        #expect(command.kinds == [kind], "\(text)")
+    }
+    #expect(AssistantParser.parse("move these files into Photos", folders: ["Photos"]).kinds.isEmpty)
+}
+
+/// Most Macs have a source folder called Pictures, Music or Documents.
+@Test func aSourceNamedAfterAKindIsStillTheKindInASearch() {
+    let sources = ["Pictures", "Downloads", "Desktop", "Documents", "Movies", "Music", "Photos"]
+    for (text, kind, term) in [("pictures with dogs", MediaKind.image, "dogs"), ("photos de chiens", .image, "chiens"), ("documents about taxes", .document, "taxes")] {
+        let command = AssistantParser.parse(text, sources: sources)
+        #expect(command.sourceLabel == nil, "\(text)")
+        #expect(command.kinds == [kind], "\(text)")
+        #expect(command.searchTerms.contains(term), "\(text)")
+        #expect(AssistantOfflineClassifier.classify(text, command: command).value == .find, "\(text)")
+    }
+    for (text, source) in [
+        ("find dogs in Pictures", "Pictures"), ("cherche les chiens dans Photos", "Photos"), ("only Pictures", "Pictures"),
+        ("organize Pictures by type, leave out gif", "Pictures"), ("Ranger jpg, mov de Pictures, laisser gif", "Pictures"), ("scan Documents", "Documents"),
+    ] {
+        #expect(AssistantParser.parse(text, sources: sources).sourceLabel == source, "\(text)")
+    }
+}
+
 @Test func offlineClassifierChoosesTypePlan() {
     let command = AssistantParser.parse(
         "range les jpg dans Photos, laisse les png",
@@ -61,7 +128,7 @@ import Testing
         rule: OrganizePlanRule(intent: .organizeByContent, destinationFolder: "Photos")
     )
     #expect(plan.first { $0.id == "ready" }?.blocked == false)
-    #expect(plan.first { $0.id == "waiting" }?.blockReason == "Content evidence is not ready")
+    #expect(plan.first { $0.id == "waiting" }?.blockReason == OrganizePlanner.contentNotReadyReason)
 }
 
 @Test func datePlanBuildsASafeNestedMonthFolder() throws {
@@ -89,7 +156,7 @@ import Testing
         ],
         rule: OrganizePlanRule(intent: .organizeByDate, destinationFolder: "Photos", grouping: .month)
     )
-    #expect(plan.first?.blockReason == "No reliable date is available")
+    #expect(plan.first?.blockReason == tr("No reliable date is available", "Aucune date fiable"))
 }
 
 @Test func undoneSuggestionIsHeldNextTime() {
@@ -100,7 +167,7 @@ import Testing
         ),
     ])
     #expect(plan.first?.blocked == true)
-    #expect(plan.first?.blockReason == "You undid this filing suggestion")
+    #expect(plan.first?.blockReason == tr("You undid this filing suggestion", "Vous avez annulé ce rangement"))
 }
 
 @Test func committedIntentNeedsTwoChallengerWins() {

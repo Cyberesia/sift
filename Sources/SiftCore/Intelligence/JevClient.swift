@@ -95,7 +95,10 @@ public enum JevDecodeError: Error {
 
 /// Decodes a System One reply. Pixels stay on device; only the typed question result comes back.
 public enum JevClient {
-    public static let disclosure = "Jev receives the command, the allowed answers, and short catalog evidence: filename, extension, media kind, source folder, size, dates, dimensions, duration, scored labels, and up to three short OCR lines. While a document is indexed, a short outline can include opening lines, headings, sheet names, and column headers. The file itself, photos, video, and audio stay on this Mac."
+    public static var disclosure: String {
+        tr("Jev receives the command, the allowed answers, and short catalog evidence: filename, extension, media kind, source folder, size, dates, dimensions, duration, scored labels, and up to three short OCR lines. While a document is indexed, a short outline can include opening lines, headings, sheet names, and column headers. The file itself, photos, video, and audio stay on this Mac.",
+           "Jev reçoit la commande, les réponses permises et quelques faits du catalogue : nom du fichier, extension, type, dossier source, taille, dates, dimensions, durée, labels notés et jusqu’à trois courtes lignes de texte lu. Pendant l’indexation d’un document, un court aperçu peut contenir les premières lignes, les titres, les noms de feuilles et les en-têtes de colonnes. Le fichier lui-même, les photos, les vidéos et l’audio restent sur ce Mac.")
+    }
 
     public static func decode(_ data: Data) throws -> JevChoice {
         let object = try JSONSerialization.jsonObject(with: data)

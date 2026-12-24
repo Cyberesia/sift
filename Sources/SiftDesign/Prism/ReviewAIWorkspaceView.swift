@@ -78,31 +78,31 @@ public struct ReviewAIWorkspaceView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .confirmationDialog(
-            "Move the extra files to the Trash?",
+            tr("Move the extra files to the Trash?", "Mettre les doubles à la corbeille ?"),
             isPresented: Binding(
                 get: { pendingTrash != nil },
                 set: { if !$0 { pendingTrash = nil } }
             ),
             titleVisibility: .visible
         ) {
-            Button("Move extras to Trash", role: .destructive) {
+            Button(tr("Move extras to Trash", "Mettre à la corbeille"), role: .destructive) {
                 if let pendingTrash {
                     onTrashDuplicateExtras(pendingTrash)
                 }
                 pendingTrash = nil
             }
-            Button("Cancel", role: .cancel) { pendingTrash = nil }
+            Button(tr("Cancel", "Annuler"), role: .cancel) { pendingTrash = nil }
         } message: {
-            Text("The extra files go to the Trash. The suggested file stays where it is.")
+            Text(tr("The extra files go to the Trash. The suggested file stays where it is.", "Les doubles vont à la corbeille. Le fichier suggéré reste où il est."))
         }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Review AI")
+            Text(tr("Review AI", "Revue IA"))
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(PrismTheme.textPrimary)
-            Text("Tag photos on device, scan for duplicates, then name and accept face groups. Accepted people appear under Library → Named people.")
+            Text(tr("Tag photos on device, scan for duplicates, then name and accept face groups. Accepted people appear under Library → Named people.", "Étiquetez les photos sur ce Mac, cherchez les doublons, puis nommez et acceptez les groupes de visages. Les personnes acceptées apparaissent dans Bibliothèque → Personnes nommées."))
                 .font(.subheadline)
                 .foregroundStyle(PrismTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -111,11 +111,11 @@ public struct ReviewAIWorkspaceView: View {
 
     private var statusCard: some View {
         HStack(spacing: 20) {
-            statusTile(title: "Indexed", value: "\(assetCount)", icon: "photo.stack")
-            statusTile(title: "Analyzed", value: "\(analyzedCount)", icon: "sparkles")
+            statusTile(title: tr("Indexed", "Indexés"), value: assetCount.grouped, icon: "photo.stack")
+            statusTile(title: tr("Analyzed", "Analysés"), value: analyzedCount.grouped, icon: "sparkles")
             statusTile(
-                title: "Pending",
-                value: "\(pendingAnalysisCount)",
+                title: tr("Pending", "En attente"),
+                value: pendingAnalysisCount.grouped,
                 icon: "clock.arrow.circlepath"
             )
         }
@@ -153,23 +153,23 @@ public struct ReviewAIWorkspaceView: View {
     private var duplicatesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Duplicates")
+                Text(tr("Duplicates", "Doublons"))
                     .font(.headline)
                     .foregroundStyle(PrismTheme.textPrimary)
                 Spacer()
-                Button(isScanningDuplicates ? "Scanning…" : "Scan library", action: onScanDuplicates)
+                Button(isScanningDuplicates ? tr("Scanning…", "Recherche…") : tr("Scan library", "Scanner la bibliothèque"), action: onScanDuplicates)
                     .buttonStyle(.bordered)
                     .disabled(isScanningDuplicates || assetCount == 0)
                     .prismClickable()
             }
             if isScanningDuplicates {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(duplicateScanLabel.isEmpty ? "Scanning the library…" : duplicateScanLabel)
+                    Text(duplicateScanLabel.isEmpty ? tr("Scanning the library…", "Parcours de la bibliothèque…") : duplicateScanLabel)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(PrismTheme.textSecondary)
                     ProgressView(value: min(max(duplicateScanFraction, 0.02), 1))
                         .tint(PrismTheme.accent)
-                    Text("Comparing on-device feature prints. Photos stay where they are.")
+                    Text(tr("Comparing on-device feature prints. Photos stay where they are.", "Comparaison d’empreintes calculées sur ce Mac. Les photos restent où elles sont."))
                         .font(.caption2)
                         .foregroundStyle(PrismTheme.textTertiary)
                 }
@@ -181,12 +181,12 @@ public struct ReviewAIWorkspaceView: View {
                 )
             }
             if duplicateGroups.isEmpty {
-                Text("Find exact and near-duplicate photos using on-device feature prints.")
+                Text(tr("Find exact and near-duplicate photos using on-device feature prints.", "Trouve les photos identiques ou presque, grâce à des empreintes calculées sur ce Mac."))
                     .font(.caption)
                     .foregroundStyle(PrismTheme.textTertiary)
             } else {
                 let reclaim = duplicateGroups.reduce(Int64(0)) { $0 + $1.reclaimableBytes }
-                Text("\(duplicateGroups.count) groups · up to \(formatBytes(reclaim)) reclaimable")
+                Text(tr("\(duplicateGroups.count) groups · up to \(formatBytes(reclaim)) reclaimable", "\(duplicateGroups.count) \(frPlural(duplicateGroups.count, "groupe", "groupes")) · jusqu’à \(formatBytes(reclaim)) à récupérer"))
                     .font(.caption)
                     .foregroundStyle(PrismTheme.textSecondary)
                 ForEach(duplicateGroups) { group in
@@ -215,9 +215,9 @@ public struct ReviewAIWorkspaceView: View {
                             }
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(group.kind == .exact ? "Exact match" : "Near duplicate")
+                        Text(group.kind == .exact ? tr("Exact match", "Identiques") : tr("Near duplicate", "Presque identiques"))
                             .font(.subheadline.weight(.semibold))
-                        Text("\(group.memberIDs.count) files · outlined one stays")
+                        Text(tr("\(group.memberIDs.count) files · outlined one stays", "\(group.memberIDs.count) fichiers · celui entouré reste"))
                             .font(.caption)
                             .foregroundStyle(PrismTheme.textTertiary)
                     }
@@ -229,7 +229,7 @@ public struct ReviewAIWorkspaceView: View {
             Text(formatBytes(group.reclaimableBytes))
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(PrismTheme.accent)
-            Button("Trash extras") {
+            Button(tr("Trash extras", "Doubles à la corbeille")) {
                 pendingTrash = group
             }
             .font(.caption.weight(.semibold))
@@ -244,10 +244,10 @@ public struct ReviewAIWorkspaceView: View {
 
     private var emptyGroupsCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("No smart groups yet", systemImage: "sparkles")
+            Label(tr("No smart groups yet", "Pas encore de groupe intelligent"), systemImage: "sparkles")
                 .font(.headline)
                 .foregroundStyle(PrismTheme.textPrimary)
-            Text("After indexing finishes, run AI tagging to cluster faces, trips, and screenshots.")
+            Text(tr("After indexing finishes, run AI tagging to cluster faces, trips, and screenshots.", "Quand l’indexation est finie, lancez l’étiquetage IA pour regrouper visages, voyages et captures."))
                 .font(.subheadline)
                 .foregroundStyle(PrismTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -262,10 +262,10 @@ public struct ReviewAIWorkspaceView: View {
 
     private var groupsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Suggested groups")
+            Text(tr("Suggested groups", "Groupes suggérés"))
                 .font(.headline)
                 .foregroundStyle(PrismTheme.textPrimary)
-            Text("Accept adds the person to the library sidebar. Dismiss only hides the card. Neither one deletes photos. Duplicate extras are removed with Trash extras.")
+            Text(tr("Accept adds the person to the library sidebar. Dismiss only hides the card. Neither one deletes photos. Duplicate extras are removed with Trash extras.", "Accepter ajoute la personne à la barre latérale de la bibliothèque. Écarter ne fait que cacher la carte. Aucun des deux ne supprime de photo. Pour retirer les doubles, utilisez le bouton Doubles à la corbeille."))
                 .font(.caption)
                 .foregroundStyle(PrismTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -308,14 +308,14 @@ public struct ReviewAIWorkspaceView: View {
             }
             .buttonStyle(.plain)
             .prismClickable()
-            TextField("Name", text: binding(for: group))
+            TextField(tr("Name", "Nom"), text: binding(for: group))
                 .textFieldStyle(.plain)
                 .font(.subheadline.weight(.medium))
             HStack(spacing: 8) {
-                Button("Accept") { onAcceptCollection(group.id) }
+                Button(tr("Accept", "Accepter")) { onAcceptCollection(group.id) }
                     .font(.caption.weight(.semibold))
                     .prismClickable()
-                Button("Dismiss") { onRejectCollection(group.id) }
+                Button(tr("Dismiss", "Écarter")) { onRejectCollection(group.id) }
                     .font(.caption)
                     .foregroundStyle(PrismTheme.textTertiary)
                     .prismClickable()
@@ -343,14 +343,14 @@ public struct ReviewAIWorkspaceView: View {
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(PrismTheme.textTertiary)
             }
-            TextField("Name", text: binding(for: collection))
+            TextField(tr("Name", "Nom"), text: binding(for: collection))
                 .textFieldStyle(.plain)
                 .font(.subheadline.weight(.medium))
             HStack(spacing: 8) {
-                Button("Accept") { onAcceptCollection(collection.id) }
+                Button(tr("Accept", "Accepter")) { onAcceptCollection(collection.id) }
                     .font(.caption.weight(.semibold))
                     .prismClickable()
-                Button("Dismiss") { onRejectCollection(collection.id) }
+                Button(tr("Dismiss", "Écarter")) { onRejectCollection(collection.id) }
                     .font(.caption)
                     .foregroundStyle(PrismTheme.textTertiary)
                     .prismClickable()
@@ -371,7 +371,7 @@ public struct ReviewAIWorkspaceView: View {
     private var actionRow: some View {
         HStack {
             Spacer()
-            Button("Run AI tagging", action: onRunAITagging)
+            Button(tr("Run AI tagging", "Lancer l’étiquetage IA"), action: onRunAITagging)
                 .buttonStyle(.borderedProminent)
                 .tint(PrismTheme.accent)
                 .disabled(assetCount == 0)
@@ -395,9 +395,7 @@ public struct ReviewAIWorkspaceView: View {
     }
 
     private func formatBytes(_ bytes: Int64) -> String {
-        guard bytes > 0 else { return "0 B" }
-        let formatter = ByteCountFormatter()
-        formatter.countStyle = .file
-        return formatter.string(fromByteCount: bytes)
+        guard bytes > 0 else { return tr("0 B", "0 o") }
+        return bytes.fileSize
     }
 }

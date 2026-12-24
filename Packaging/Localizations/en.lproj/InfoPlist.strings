@@ -1,0 +1,2 @@
+/* Shown by macOS the first time Sift asks for the photo library. */
+"NSPhotoLibraryUsageDescription" = "Sift indexes your photo library locally to organize and suggest collections. Nothing leaves your device.";

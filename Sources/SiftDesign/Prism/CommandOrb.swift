@@ -85,6 +85,7 @@ public struct CommandOrb: View {
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
                             }
+                            .accessibilityLabel(tr("Clear", "Effacer"))
                             .buttonStyle(.plain)
                             .prismClickable()
                             .foregroundStyle(.secondary)

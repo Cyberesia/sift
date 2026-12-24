@@ -30,9 +30,9 @@ public struct DestinationWizard: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Choose a home folder")
+            Text(tr("Choose a home folder", "Choisir un dossier d’accueil"))
                 .font(.title3.weight(.semibold))
-            Text("Pick the folder files should go inside. Nothing is moved or copied here. You choose move or copy on the next step.")
+            Text(tr("Pick the folder files should go inside. Nothing is moved or copied here. You choose move or copy on the next step.", "Choisissez le dossier où les fichiers doivent aller. Rien n’est déplacé ni copié ici. Vous choisirez déplacer ou copier à l’étape suivante."))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
@@ -45,12 +45,12 @@ public struct DestinationWizard: View {
             )
 
             HStack {
-                Button("Cancel", role: .cancel, action: onCancel)
+                Button(tr("Cancel", "Annuler"), role: .cancel, action: onCancel)
                     .prismClickable()
                 Spacer()
-                Button("Add folder…", action: onAddDestination)
+                Button(tr("Add folder…", "Ajouter un dossier…"), action: onAddDestination)
                     .prismClickable()
-                Button("Done") { onDone() }
+                Button(tr("Done", "Terminé")) { onDone() }
                     .buttonStyle(.borderedProminent)
                     .prismClickable()
                     .keyboardShortcut(.defaultAction)

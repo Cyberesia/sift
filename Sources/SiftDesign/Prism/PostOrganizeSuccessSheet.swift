@@ -1,3 +1,4 @@
+import SiftCore
 import SwiftUI
 
 public struct PostOrganizeSuccessSheet: View {
@@ -26,7 +27,7 @@ public struct PostOrganizeSuccessSheet: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Label("Files found", systemImage: "checkmark.circle.fill")
+            Label(tr("Files found", "Fichiers trouvés"), systemImage: "checkmark.circle.fill")
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.green)
 
@@ -35,18 +36,18 @@ public struct PostOrganizeSuccessSheet: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Nothing was moved or copied. Look through the catalog, or choose the folder they should go into later.")
+            Text(tr("Nothing was moved or copied. Look through the catalog, or choose the folder they should go into later.", "Rien n’a été déplacé ni copié. Parcourez le catalogue, ou choisissez le dossier où ils iront plus tard."))
                 .font(.caption)
                 .foregroundStyle(.tertiary)
 
             HStack {
-                Button("Choose where they go", action: onOpenOrganize)
+                Button(tr("Choose where they go", "Choisir où ils vont"), action: onOpenOrganize)
                     .prismClickable()
-                Button("Look through them", action: onOpenLibrary)
+                Button(tr("Look through them", "Les parcourir"), action: onOpenLibrary)
                     .buttonStyle(.borderedProminent)
                     .prismClickable()
                 Spacer()
-                Button("Done", action: onDismiss)
+                Button(tr("Done", "Terminé"), action: onDismiss)
                     .prismClickable()
             }
         }
@@ -55,14 +56,19 @@ public struct PostOrganizeSuccessSheet: View {
         .prismGlass(cornerRadius: 20, padding: 0)
     }
 
+    /// "3 fichiers sont", "1 fichier est".
+    private var frenchCount: String {
+        "\(assetCount.grouped) " + frPlural(assetCount, "fichier est", "fichiers sont")
+    }
+
     private var summaryText: String {
         if destinationCount == 0 {
-            return "\(assetCount) files are in the catalog. They are still in their original folders."
+            return tr("\(assetCount.grouped) files are in the catalog. They are still in their original folders.", "\(frenchCount) au catalogue, toujours dans \(frPlural(assetCount, "son dossier", "leurs dossiers")) d’origine.")
         }
         if destinationCount == 1 {
-            return "\(assetCount) files are in the catalog. Nothing was moved. “\(activeDestinationName)” is only the folder you chose for later."
+            return tr("\(assetCount.grouped) files are in the catalog. Nothing was moved. “\(activeDestinationName)” is only the folder you chose for later.", "\(frenchCount) au catalogue. Rien n’a été déplacé. « \(activeDestinationName) » n’est que le dossier choisi pour plus tard.")
         }
-        let active = activeDestinationName.isEmpty ? "none selected yet" : activeDestinationName
-        return "\(assetCount) files are in the catalog. Nothing was moved. Home folder: \(active)."
+        let active = activeDestinationName.isEmpty ? tr("none selected yet", "pas encore choisi") : activeDestinationName
+        return tr("\(assetCount.grouped) files are in the catalog. Nothing was moved. Home folder: \(active).", "\(frenchCount) au catalogue. Rien n’a été déplacé. Dossier d’accueil : \(active).")
     }
 }

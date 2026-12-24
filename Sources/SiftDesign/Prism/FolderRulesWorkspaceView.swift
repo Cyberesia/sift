@@ -77,7 +77,7 @@ public struct FolderRulesWorkspaceView: View {
                         .fill(engine.enabledCount > 0 ? Color.green : PrismTheme.textTertiary)
                         .frame(width: 7, height: 7)
                     Text(engine.enabledCount == 0 ? tr("All rules paused", "Toutes les règles en pause")
-                                                  : tr("\(engine.enabledCount) active rule(s)", "\(engine.enabledCount) règle(s) active(s)"))
+                                                  : tr("\(engine.enabledCount) active rule(s)", "\(engine.enabledCount) \(frPlural(engine.enabledCount, "règle active", "règles actives"))"))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(PrismTheme.textSecondary)
                 }
@@ -359,18 +359,16 @@ public struct FolderRulesWorkspaceView: View {
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: entry.isUndone ? "arrow.uturn.backward.circle" : "checkmark.circle.fill")
                             .foregroundStyle(entry.isUndone ? PrismTheme.textTertiary : Color.green)
-                        VStack(alignment: .leading, spacing: 3) {
-                            historyNames(entry)
-                            Text(historyCaption(entry)).font(.caption).foregroundStyle(PrismTheme.textTertiary)
-                        }
-                        Spacer()
-                        if let path = entry.toPath, !entry.isUndone {
-                            Button(tr("Show", "Afficher")) { onReveal(path) }
-                                .buttonStyle(.borderless)
-                                .prismClickable()
-                            Button(tr("Undo", "Annuler")) { engine.undo(activityID: entry.id) }
-                                .buttonStyle(.bordered)
-                                .prismClickable()
+                        // In a narrow window the buttons go under the names, which can then be read in full.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .top, spacing: 12) {
+                                historyText(entry)
+                                historyButtons(entry)
+                            }
+                            VStack(alignment: .leading, spacing: 8) {
+                                historyText(entry)
+                                HStack(spacing: 12) { historyButtons(entry) }
+                            }
                         }
                     }
                     .padding(.horizontal, 14)
@@ -379,6 +377,29 @@ public struct FolderRulesWorkspaceView: View {
                 }
             }
             errorLine
+        }
+    }
+
+    private func historyText(_ entry: RuleActivity) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            historyNames(entry)
+            // The caption wraps, so it does not count when choosing where the buttons go.
+            Text(historyCaption(entry))
+                .font(.caption)
+                .foregroundStyle(PrismTheme.textTertiary)
+                .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private func historyButtons(_ entry: RuleActivity) -> some View {
+        if let path = entry.toPath, !entry.isUndone {
+            Button(tr("Show", "Afficher")) { onReveal(path) }
+                .buttonStyle(.borderless)
+                .prismClickable()
+            Button(tr("Undo", "Annuler")) { engine.undo(activityID: entry.id) }
+                .buttonStyle(.bordered)
+                .prismClickable()
         }
     }
 
@@ -393,7 +414,7 @@ public struct FolderRulesWorkspaceView: View {
                 HStack(spacing: 6) { old; arrow; new.lineLimit(1) }
                 VStack(alignment: .leading, spacing: 2) {
                     old
-                    HStack(alignment: .firstTextBaseline, spacing: 6) { arrow; new.lineLimit(2) }
+                    HStack(alignment: .firstTextBaseline, spacing: 6) { arrow; new.lineLimit(4) }
                 }
             }
         } else {
@@ -530,7 +551,6 @@ struct RuleEditorView: View {
                 .focused($nameFocused)
                 .onSubmit(commitName)
                 .onChange(of: nameFocused) { _, focused in if !focused { commitName() } }
-            Spacer()
             Text(rule.isEnabled ? tr("On", "Active") : tr("Off", "En pause"))
                 .font(.subheadline)
                 .foregroundStyle(PrismTheme.textSecondary)
@@ -883,28 +903,45 @@ struct RuleEditorView: View {
     // MARK: Preview
 
     @ViewBuilder
+    private func previewTitle(_ preview: RulePreview) -> some View {
+        Text(tr("Already in \(preview.folderName.isEmpty ? "the folder" : preview.folderName)",
+                "Déjà dans \(preview.folderName.isEmpty ? "le dossier" : preview.folderName)"))
+            .font(.headline)
+        Text(preview.isLoading ? tr("Looking…", "Recherche…") : tr("\(preview.fitCount) match", "\(preview.fitCount) \(frPlural(preview.fitCount, "retenu", "retenus"))"))
+            .font(.subheadline)
+            .foregroundStyle(PrismTheme.textTertiary)
+    }
+
+    @ViewBuilder
+    private func previewButtons(_ preview: RulePreview) -> some View {
+        Button { engine.refreshPreview(ruleID: rule.id) } label: { Image(systemName: "arrow.clockwise") }
+            .buttonStyle(.borderless)
+            .help(tr("Look again", "Regarder à nouveau"))
+            .prismClickable()
+        if preview.fitCount > 0, rule.hasAction {
+            Button(tr("File these \(preview.fitCount) now", preview.fitCount == 1 ? "Ranger ce fichier maintenant" : "Ranger ces \(preview.fitCount) maintenant")) { engine.fileFittingRows(ruleID: rule.id) }
+                .buttonStyle(.bordered)
+                .prismClickable()
+        }
+    }
+
+    @ViewBuilder
     private var preview: some View {
         let preview = engine.previews[rule.id] ?? .empty
         let matching = preview.rows.filter { if case .doesNotFit = $0.status { return false } else { return true } }
         let others = preview.rows.filter { if case .doesNotFit = $0.status { return true } else { return false } }
         let shownOthers = showAllRows ? others : Array(others.prefix(max(0, 6 - matching.count)))
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(tr("Already in \(preview.folderName.isEmpty ? "the folder" : preview.folderName)",
-                        "Déjà dans \(preview.folderName.isEmpty ? "le dossier" : preview.folderName)"))
-                    .font(.headline)
-                Text(preview.isLoading ? tr("Looking…", "Recherche…") : tr("\(preview.fitCount) match", "\(preview.fitCount) retenu(s)"))
-                    .font(.subheadline)
-                    .foregroundStyle(PrismTheme.textTertiary)
-                Spacer()
-                Button { engine.refreshPreview(ruleID: rule.id) } label: { Image(systemName: "arrow.clockwise") }
-                    .buttonStyle(.borderless)
-                    .help(tr("Look again", "Regarder à nouveau"))
-                    .prismClickable()
-                if preview.fitCount > 0, rule.hasAction {
-                    Button(tr("File these \(preview.fitCount) now", "Ranger ces \(preview.fitCount) maintenant")) { engine.fileFittingRows(ruleID: rule.id) }
-                        .buttonStyle(.bordered)
-                        .prismClickable()
+            // In a narrow window the buttons go under the title instead of being cut.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    previewTitle(preview)
+                    Spacer()
+                    previewButtons(preview)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) { previewTitle(preview) }
+                    HStack(alignment: .firstTextBaseline, spacing: 10) { previewButtons(preview) }
                 }
             }
             if let problem = preview.problem {
@@ -917,7 +954,7 @@ struct RuleEditorView: View {
                         Rectangle().fill(PrismTheme.borderSubtle).frame(height: 1)
                     }
                     if others.count > shownOthers.count {
-                        Button(tr("\(others.count - shownOthers.count) other files don’t match", "\(others.count - shownOthers.count) autres fichiers ne correspondent pas")) { showAllRows = true }
+                        Button(tr("\(others.count - shownOthers.count) other files don’t match", "\(others.count - shownOthers.count) \(frPlural(others.count - shownOthers.count, "autre fichier ne correspond", "autres fichiers ne correspondent")) pas")) { showAllRows = true }
                             .buttonStyle(.borderless)
                             .foregroundStyle(PrismTheme.textTertiary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1041,7 +1078,7 @@ struct PlanSummary: View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: "arrow.turn.down.right").font(.caption).foregroundStyle(PrismTheme.accent)
             if stacked {
-                VStack(alignment: .leading, spacing: 1) { folder; newName.lineLimit(2) }
+                VStack(alignment: .leading, spacing: 1) { folder; newName.lineLimit(4) }
             } else {
                 folder
                 newName.lineLimit(1)

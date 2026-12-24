@@ -796,7 +796,7 @@ public final class MediaIndexStore: ObservableObject {
         return grouped.compactMap { id, assets -> PersonReviewGroup? in
             guard !id.isEmpty, !dismissed.contains(id), assets.count >= 2 else { return nil }
             if named[id]?.isAccepted == true { return nil }
-            let title = named[id]?.displayTitle ?? defaultPersonTitle(id)
+            let title = named[id]?.displayTitle ?? StratumCollectionRecord.shownDefaultTitle(defaultPersonTitle(id))
             let previews = assets.prefix(4).map {
                 PersonReviewPreview(id: $0.id, thumbnailPath: $0.thumbnailPath)
             }
@@ -811,7 +811,8 @@ public final class MediaIndexStore: ObservableObject {
         .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
-    public func acceptPersonGroup(id: String, title: String) throws {
+    public func acceptPersonGroup(id: String, title shownTitle: String) throws {
+        let title = StratumCollectionRecord.storedPersonTitle(shownTitle)
         let collection = try ensurePersonCollection(id: id, title: title)
         collection.isAccepted = true
         collection.isSuggested = false
@@ -944,7 +945,7 @@ public final class MediaIndexStore: ObservableObject {
 
     private func userFacingPersonTitle(_ collection: StratumCollectionRecord) -> String? {
         if let userTitle = collection.userTitle, !userTitle.isEmpty {
-            return userTitle
+            return StratumCollectionRecord.shownPersonTitle(userTitle)
         }
         let title = collection.title
         if title.range(of: #"^Person \d+$"#, options: .regularExpression) != nil {

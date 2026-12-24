@@ -142,6 +142,8 @@ private struct PrismAppearanceModifier: ViewModifier {
         PrismZoom(scale: store.size.rawValue) {
             content
         }
+        // Numbers that SwiftUI writes itself follow Sift's language, not the Mac's.
+        .environment(\.locale, SiftLanguage.locale)
         .id(store.revision)
         .tint(PrismTheme.accent)
         .preferredColorScheme(store.mode.colorScheme)

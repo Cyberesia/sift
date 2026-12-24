@@ -147,7 +147,12 @@ public enum AssistantParser {
         (["audio", "audios", "music", "musique", "musiques", "son", "sons", "song", "songs"], .audio),
         (["document", "documents", "doc", "docs"], .document),
     ]
-    private static let folderCues: Set<String> = ["dans", "into", "to", "vers", "in", "en"]
+    /// Words that only link the items of a list.
+    private static let listWords: Set<String> = ["les", "des", "et", "ou", "the", "and", "or"]
+    private static let folderCues = ["dans", "into", "to", "vers", "in", "en"]
+    /// Words that come before the name of a place: "dogs in Pictures", "les jpg de Photos".
+    private static let placeCues: Set<String> = ["dans", "into", "to", "vers", "in", "en", "from", "de", "du", "depuis", "folder", "dossier"]
+    static let organizeWords: Set<String> = ["range", "ranger", "trie", "trier", "classe", "classer", "organise", "organiser", "organize", "sort", "file", "mets", "mettre", "put", "move", "deplace", "deplacer", "copie", "copier", "copy", "ventile"]
 
     public static func parse(
         _ text: String,
@@ -159,9 +164,10 @@ public enum AssistantParser {
         let lowered = fold(text)
         var remaining = lowered
 
-        if let folder = folderName(in: lowered, folders: folders) {
+        if let (folder, mention) = folderMention(in: lowered, folders: folders) {
             command.folder = folder
-            remaining = remaining.replacingOccurrences(of: fold(folder), with: " ")
+            // Only the place is taken out. In "move videos into Videos", the first word still says which files.
+            remaining = remaining.replacingOccurrences(of: mention, with: " ")
         }
 
         command.sourceLabel = sources
@@ -172,9 +178,12 @@ public enum AssistantParser {
         }
 
         let extensions = knownExtensions.union(commonExtensions)
+        var excluding = false
         for clause in clauses(remaining) {
             let words = tokens(clause)
-            let excluding = words.contains(where: exclusionCues.contains)
+            // "leave out gif, heic": after the comma, "heic" still belongs to the list to leave out.
+            let continuesList = !words.isEmpty && words.allSatisfy { listWords.contains($0) || extensionToken($0, known: extensions) != nil }
+            excluding = words.contains(where: exclusionCues.contains) || (excluding && continuesList)
             for word in words {
                 guard let ext = extensionToken(word, known: extensions) else { continue }
                 if excluding {
@@ -210,7 +219,18 @@ public enum AssistantParser {
                 && !kindTokens.contains(word)
                 && extensionToken(word, known: extensions) == nil
         }
+        // "pictures with dogs": even with a source folder called Pictures, the word means the kind of file.
+        if let source = command.sourceLabel.map(fold), !command.searchTerms.isEmpty,
+           let kind = kindWords.first(where: { $0.0.contains(source) })?.1,
+           organizeWords.isDisjoint(with: words), !namesPlace(source, in: words) {
+            command.sourceLabel = nil
+            command.kinds.insert(kind)
+        }
         return command
+    }
+
+    private static func namesPlace(_ name: String, in words: [String]) -> Bool {
+        zip(words, words.dropFirst()).contains { placeCues.contains($0) && $1 == name }
     }
 
     /// Verbs and fillers that never describe what a file shows.
@@ -237,11 +257,14 @@ public enum AssistantParser {
         return nil
     }
 
-    private static func folderName(in lowered: String, folders: [String]) -> String? {
+    /// The destination folder of the sentence, with the words that name it: "into photos".
+    private static func folderMention(in lowered: String, folders: [String]) -> (folder: String, mention: String)? {
         for folder in folders.sorted(by: { $0.count > $1.count }) where !folder.isEmpty {
             let name = fold(folder)
-            for cue in folderCues where lowered.contains("\(cue) \(name)") || lowered.contains("\(cue) le dossier \(name)") {
-                return folder
+            for cue in folderCues {
+                for mention in ["\(cue) \(name)", "\(cue) le dossier \(name)"] where lowered.contains(mention) {
+                    return (folder, mention)
+                }
             }
         }
         return nil
@@ -285,14 +308,16 @@ public enum AssistantOfflineClassifier {
 
         let scanWords: Set<String> = ["scan", "scanne", "scanner", "index", "indexe", "indexer", "add", "ajoute", "ajouter", "import", "importe", "disk", "disque", "drive", "folder", "folders", "dossier", "dossiers"]
         let findWords: Set<String> = ["find", "search", "look", "looking", "show", "where", "which", "any", "cherche", "chercher", "trouve", "trouver", "montre", "montrer", "affiche", "afficher", "voir", "see", "ou", "quelles", "quels"]
-        let organizeWords: Set<String> = ["range", "ranger", "trie", "trier", "classe", "classer", "organise", "organiser", "organize", "sort", "file", "mets", "mettre", "put", "move", "deplace", "deplacer", "copie", "copier", "copy", "ventile"]
         let reviewWords: Set<String> = ["revoir", "review", "doublon", "doublons", "duplicate", "duplicates", "visage", "visages", "faces", "verifier", "check"]
         let sliceWords: Set<String> = ["seulement", "only", "juste", "just", "uniquement", "filtre", "filter", "garde", "keep"]
         let contentWords: Set<String> = ["contenu", "content", "sujet", "subject", "captures", "screenshots", "personnes", "people", "theme", "montrent", "show"]
 
-        let organizes = !words.isDisjoint(with: organizeWords)
+        let organizes = !words.isDisjoint(with: AssistantParser.organizeWords)
         let hasSubject = !command.searchTerms.isEmpty
-        let asksToFind = !words.isDisjoint(with: findWords)
+        // "pictures with dogs" names a kind and what it shows. That is a search, even without "find".
+        let namesKindAndSubject = hasSubject && !command.kinds.isEmpty && command.included.isEmpty && command.excluded.isEmpty
+            && words.isDisjoint(with: sliceWords)
+        let asksToFind = !words.isDisjoint(with: findWords) || namesKindAndSubject
         let scans = !words.isDisjoint(with: scanWords) || command.scansWholeMac
         if scans { hit(.scan, command.hasSliceWords && organizes ? 0.4 : 1.2) }
         if command.scansWholeMac { hit(.scan, 0.8) }

@@ -95,7 +95,7 @@ A six-step setup opens on first launch: language and look, the folders to catalo
 
 ### Appearance and language
 
-Six skins (Citadel, Ocean, Forest, Dune, Orchid, Graphite), light, dark or same as the Mac, and four interface sizes. The interface speaks English and French; screens not yet translated stay in English, and [translations are welcome](./CONTRIBUTING.md#translations). Settings open over the window with a sidebar and a Back button.
+Six skins (Citadel, Ocean, Forest, Dune, Orchid, Graphite), light, dark or same as the Mac, and four interface sizes. The interface speaks English and French, and [corrections are welcome](./CONTRIBUTING.md#translations). The words Sift finds in pictures stay in English. Settings open over the window with a sidebar and a Back button.
 
 ### Discover
 
@@ -183,7 +183,7 @@ Office files, PDF, and text files are read locally. In the library they open in 
 
 > [!NOTE]
 >
-> **Requirements:** macOS 15 or later. Apple Silicon recommended. The iOS target in `Sources/SiftIOS` is not a shipped app yet.
+> **Requirements:** a Mac with Apple Silicon (M1 or later) and macOS 15 or later. The download does not open on Intel Macs. The iOS target in `Sources/SiftIOS` is not a shipped app yet.
 
 <br/>
 

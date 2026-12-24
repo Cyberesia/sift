@@ -209,7 +209,7 @@ public final class FolderRuleEngine: ObservableObject {
     public func duplicate(ruleID: String) {
         guard var copy = rule(id: ruleID) else { return }
         copy.id = UUID().uuidString
-        copy.name += " copy"
+        copy.name += tr(" copy", " copie")
         copy.isEnabled = false
         copy.createdAt = .now
         addRule(copy)
@@ -239,8 +239,9 @@ public final class FolderRuleEngine: ObservableObject {
     public func draftRule(from description: String) async -> FolderRule {
         let folders = bookmarkStore.folders
         let destinations = destinationStore.destinations
+        let named = Self.folderName(in: description, from: folders.map(\.displayName))
         var rule = FolderRuleTemplate.blank.make(
-            watchedFolderID: folders.first { description.localizedCaseInsensitiveContains($0.displayName) }?.id ?? folders.first?.id,
+            watchedFolderID: (folders.first { $0.displayName == named } ?? folders.first)?.id,
             destinationID: destinationStore.activeDestination?.id
         )
         rule.name = String(description.prefix(40))
@@ -269,6 +270,16 @@ public final class FolderRuleEngine: ObservableObject {
         }
         if let subfolder = object["subfolder"] as? String { rule.destinationSubpath = subfolder }
         return rule
+    }
+
+    /// The saved folder a sentence talks about. Sift shows a folder by its name on disk ("Downloads").
+    /// On a French Mac the Finder calls it "Téléchargements", so both are understood.
+    static func folderName(in description: String, from names: [String]) -> String? {
+        if let same = names.first(where: { description.localizedCaseInsensitiveContains($0) }) { return same }
+        let folded = SiftJudge.fold(description)
+        // "Images", "Vidéos" and "Musique" are also everyday words, so they come last.
+        let french = [("telechargements", "Downloads"), ("bureau", "Desktop"), ("images", "Pictures"), ("videos", "Movies"), ("musique", "Music")]
+        return french.first { word, name in names.contains(name) && folded.contains(word) }?.1
     }
 
     static func heuristicDraft(_ description: String, base: FolderRule) -> FolderRule {
@@ -360,7 +371,7 @@ public final class FolderRuleEngine: ObservableObject {
                     try await self.evaluate(rule: rule, url: URL(fileURLWithPath: path))
                 }
                 switch outcome {
-                case .fits(let plan, _): status = .fits(plan)
+                case .fits(let plan, _, _): status = .fits(plan)
                 case .doesNotFit(let reason): status = .doesNotFit(reason)
                 case .cloudOnly: status = .cloudOnly
                 }
@@ -412,7 +423,8 @@ public final class FolderRuleEngine: ObservableObject {
     // MARK: - Evaluation
 
     enum Outcome {
-        case fits(RulePlan, answeredBy: String)
+        /// `fellBack`: the chosen model did not answer, so Sift read the file itself.
+        case fits(RulePlan, answeredBy: String, fellBack: Bool)
         case doesNotFit(String)
         case cloudOnly
     }
@@ -422,7 +434,7 @@ public final class FolderRuleEngine: ObservableObject {
         guard let facts = RuleFileFacts.read(url) else { throw FolderRuleError.sourceGone }
         if let failure = RulePlanner.failedCondition(rule, facts: facts) { return .doesNotFit(failure) }
         guard rule.needsReading else {
-            return .fits(RulePlanner.plan(rule: rule, facts: facts, judgement: nil, destinationName: destinationName(for: rule)), answeredBy: "")
+            return .fits(RulePlanner.plan(rule: rule, facts: facts, judgement: nil, destinationName: destinationName(for: rule)), answeredBy: "", fellBack: false)
         }
         if facts.isCloudOnly { return .cloudOnly }
 
@@ -430,6 +442,7 @@ public final class FolderRuleEngine: ObservableObject {
         let request = FileJudgementRequest(fileName: facts.name, text: text, check: rule.check, fields: rule.fields)
         let judge = intelligence.currentJudge()
         var judgement: FileJudgement
+        var fellBack = false
         do {
             judgement = try await judge.judge(request)
         } catch is CancellationError {
@@ -438,15 +451,16 @@ public final class FolderRuleEngine: ObservableObject {
             // The chosen model is down or refused: Sift's own reading answers, and says so.
             Self.log.error("\(judge.displayName, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
             judgement = try await SiftJudge().judge(request)
-            judgement.answeredBy = "Sift (\(judge.displayName) unavailable)"
-            if !judgement.reason.isEmpty { judgement.reason += " · \(judge.displayName) unavailable" }
+            fellBack = true
+            judgement.answeredBy = tr("Sift (\(judge.displayName) unavailable)", "Sift (\(judge.displayName) indisponible)")
+            if !judgement.reason.isEmpty { judgement.reason += tr(" · \(judge.displayName) unavailable", " · \(judge.displayName) indisponible") }
         }
         if judgement.matches == false {
-            let reason = judgement.reason.isEmpty ? "Not \(rule.check ?? "a match")" : judgement.reason
+            let reason = judgement.reason.isEmpty ? tr("Not \(rule.check ?? "a match")", "Ce n’est pas \(rule.check ?? "ce que la règle cherche")") : judgement.reason
             return .doesNotFit("\(judgement.answeredBy.split(separator: " ").first ?? "Sift") : \(reason)".replacingOccurrences(of: " : ", with: SiftLanguage.isFrench ? " : " : ": "))
         }
         let plan = RulePlanner.plan(rule: rule, facts: facts, judgement: judgement, destinationName: destinationName(for: rule))
-        return .fits(plan, answeredBy: judgement.answeredBy)
+        return .fits(plan, answeredBy: judgement.answeredBy, fellBack: fellBack)
     }
 
     /// The start of a document's text, read off the main thread, within the memory budget, never from iCloud.
@@ -515,8 +529,7 @@ public final class FolderRuleEngine: ObservableObject {
                 let outcome = try await bookmarkStore.withSecurityScopedAccessAsync(bookmark) { _ in
                     try await self.evaluate(rule: rule, url: url)
                 }
-                guard case .fits(let plan, let answeredBy) = outcome else { continue }
-                let fellBack = answeredBy.contains("unavailable")
+                guard case .fits(let plan, let answeredBy, let fellBack) = outcome else { continue }
                 if rule.mode == .automatic, !fellBack {
                     try file(plan: plan, rule: rule, answeredBy: answeredBy)
                 } else {
@@ -529,7 +542,7 @@ public final class FolderRuleEngine: ObservableObject {
             } catch is CancellationError {
                 return
             } catch {
-                lastError = "\(rule.name): \(error.localizedDescription)"
+                lastError = tr("\(rule.name): \(error.localizedDescription)", "\(rule.name) : \(error.localizedDescription)")
                 return
             }
         }
@@ -580,7 +593,7 @@ public final class FolderRuleEngine: ObservableObject {
                 try file(plan: plan, rule: rule, answeredBy: intelligence.status.readerName)
                 moved += 1
             } catch {
-                lastError = "\(row.name): \(error.localizedDescription)"
+                lastError = tr("\(row.name): \(error.localizedDescription)", "\(row.name) : \(error.localizedDescription)")
             }
         }
         if moved > 0 { refreshPreview(ruleID: ruleID) }
@@ -594,7 +607,7 @@ public final class FolderRuleEngine: ObservableObject {
                 try file(plan: item.plan, rule: rule, answeredBy: item.answeredBy)
                 pending.removeAll { $0.id == item.id }
             } catch {
-                lastError = "\(item.fileName): \(error.localizedDescription)"
+                lastError = tr("\(item.fileName): \(error.localizedDescription)", "\(item.fileName) : \(error.localizedDescription)")
                 if case FolderRuleError.sourceGone = error { pending.removeAll { $0.id == item.id } }
             }
         }
@@ -621,6 +634,8 @@ public final class FolderRuleEngine: ObservableObject {
             throw FolderRuleError.noWatchedFolder
         }
         let source = URL(fileURLWithPath: plan.sourcePath)
+        // The path as `handleArrivals` writes it. macOS can write it another way once the file has moved.
+        let arrivalPath = source.standardizedFileURL.path
         let target: URL = try bookmarkStore.withSecurityScopedAccess(bookmark) { _ in
             guard FileManager.default.fileExists(atPath: source.path) else { throw FolderRuleError.sourceGone }
             if CloudFileState.isDataless(source) && plan.destinationID != nil {
@@ -659,6 +674,8 @@ public final class FolderRuleEngine: ObservableObject {
             note: note,
             isUndone: false
         ), at: 0)
+        // Filed from the rule's page, the file no longer waits in To review.
+        pending.removeAll { $0.plan.sourcePath == plan.sourcePath || $0.plan.sourcePath == arrivalPath }
         save()
         onFilesMoved?()
     }
@@ -722,7 +739,7 @@ public final class FolderRuleEngine: ObservableObject {
             onFilesMoved?()
             if previews[entry.ruleID] != nil { refreshPreview(ruleID: entry.ruleID) }
         } catch {
-            lastError = "Undo: \(error.localizedDescription)"
+            lastError = tr("Undo: \(error.localizedDescription)", "Annulation : \(error.localizedDescription)")
         }
     }
 

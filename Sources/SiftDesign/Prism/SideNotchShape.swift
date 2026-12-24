@@ -1,3 +1,4 @@
+import SiftCore
 import SwiftUI
 
 /// Bezel-welded rail with inverse flares. Its fill is supplied by the caller so
@@ -143,14 +144,14 @@ public enum NotchRailItem: String, CaseIterable, Identifiable {
     public var title: String {
         switch self {
         case .index: "Index"
-        case .library: "Library"
-        case .garden: "Garden"
-        case .sources: "Discover"
+        case .library: tr("Library", "Bibliothèque")
+        case .garden: tr("Garden", "Jardin")
+        case .sources: tr("Discover", "Découvrir")
         case .inbox: "Inbox"
-        case .organize: "Organize"
-        case .review: "Review"
-        case .duplicates: "Dupes"
-        case .search: "Search"
+        case .organize: tr("Organize", "Organiser")
+        case .review: tr("Review", "Revue IA")
+        case .duplicates: tr("Dupes", "Doublons")
+        case .search: tr("Search", "Recherche")
         }
     }
 }
