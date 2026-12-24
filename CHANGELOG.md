@@ -6,14 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-24
+
 ### Changed
 
-- The library speaks French too: sidebar, toolbar, filters, Garden, search and the scan bar. Dates in French sentences are French.
+- **Every screen speaks French.** Discover and its command field, Library, Garden, search, the scan bar, Organize, Review AI, the viewer, the notch, the menu bar, every dialog and the help. Dates, counts and file sizes follow the chosen language. macOS’s own menus and permission dialogs are in French on a Mac set to French. The words Sift finds in pictures stay in English.
 - A search with a single result says “1 match”.
 
 ### Fixed
 
+- Sift no longer crashes after you preview a PDF, then shrink the window and change page, or close the window and open a new one.
+- A PDF or another document opened in the Library shows its pages, instead of a wheel that never stops.
+- After a scan, the “Index complete” message leaves by itself after a few seconds. It stayed until the next scan and covered the bottom of the page, To review and History included. Its notification is sent once, not again at each change.
 - Rules in a narrow window: To review and History show the whole new name instead of cutting it, and a rule’s page no longer runs past the edge in French.
+- In a small window, the Library buttons, the document formats in Discover and the filing button of a rule keep their whole names. In the viewer, a long tag wraps instead of running past the edge.
+- In the Garden, documents and sounds show the same tile as in the grid. The cards were empty, with a cut date.
+- In light mode, the size of a picture and the title of a sound are readable in the viewer. They were dark on dark.
+- When you file from a rule’s page, the file no longer stays in To review.
+- A rule described in French finds the folder it names: “Téléchargements”, “Bureau”, “Images”, “Vidéos” or “Musique”.
+- Switching off several file formats in a source folder, or typing “leave out gif, heic”, keeps all of them out of the plan. Only the first one was left out.
+- In Discover, “pictures with dogs” and “photos de chiens” search for dogs, even when one of your folders is called Pictures. Sift chose every picture.
+- In Discover, “move videos into Videos” takes only the videos. Sift took every file.
+
+### Known limit
+
+- Search by description understands French poorly, because the visual model is English. “une montgolfière” finds photos, “un chien” and “la mer” find none. Type the English word instead, such as “dog”.
 
 ## [0.2.0] - 2026-11-25
 
@@ -119,7 +136,8 @@ Sift catalogs photos, video, audio, and documents where they already are. Nothin
 - **Quiet updates** — a change inside a saved folder checks those files. A full walk of a folder such as Downloads happens when you choose Look again.
 - **Jev (optional)** — with a key saved, Return can route a command or pick among a short list. No key, or a low-confidence answer, keeps the local result. Pixels and document text stay on this Mac.
 
-[Unreleased]: https://github.com/Cyberesia/sift/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Cyberesia/sift/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/Cyberesia/sift/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Cyberesia/sift/releases/tag/v0.2.0
 [0.1.4]: https://github.com/Cyberesia/sift/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Cyberesia/sift/releases/tag/v0.1.3

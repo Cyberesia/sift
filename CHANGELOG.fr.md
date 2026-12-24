@@ -7,14 +7,31 @@ Le détail anglais est dans [CHANGELOG.md](./CHANGELOG.md).
 
 ## [Non publié]
 
+## [0.2.1] - 2026-12-24
+
 ### Modifié
 
-- La bibliothèque parle aussi français : barre latérale, barre d’outils, filtres, jardin, recherche et barre de scan. Les dates des phrases françaises sont en français.
+- **Tous les écrans parlent français.** Découvrir et son champ de commande, Bibliothèque, Jardin, recherche, barre de scan, Organiser, Revue IA, le lecteur, le notch, la barre de menus, toutes les fenêtres de confirmation et l’aide. Dates, nombres et tailles de fichiers suivent la langue choisie. Les menus et les demandes d’autorisation de macOS sont en français sur un Mac réglé en français. Les mots que Sift trouve dans les images restent en anglais.
 - Une recherche avec un seul résultat dit « 1 résultat ».
 
 ### Corrigé
 
+- Sift ne plante plus après l’aperçu d’un PDF, quand vous réduisez la fenêtre puis changez de page, ou quand vous fermez la fenêtre puis en ouvrez une autre.
+- Un PDF ou un autre document ouvert dans la Bibliothèque montre ses pages, au lieu d’une roue qui tourne sans fin.
+- Après un scan, le message « Index terminé » part tout seul après quelques secondes. Il restait jusqu’au scan suivant et cachait le bas de la page, dont À valider et Historique. Sa notification n’est envoyée qu’une fois, et non plus à chaque changement.
 - Règles dans une fenêtre étroite : À valider et Historique montrent le nouveau nom en entier au lieu de le couper, et la page d’une règle ne dépasse plus du bord en français.
+- Dans une petite fenêtre, les boutons de la Bibliothèque, les formats de document de Découvrir et le bouton de rangement d’une règle gardent leur nom entier. Dans le lecteur, une longue étiquette passe à la ligne au lieu de dépasser.
+- Dans le Jardin, les documents et les sons ont la même vignette que dans la grille. Les cartes étaient vides, avec une date coupée.
+- En mode clair, la taille d’une photo et le titre d’un son se lisent dans le lecteur. Ils étaient sombres sur fond sombre.
+- Un fichier rangé depuis la page d’une règle ne reste plus dans À valider.
+- Une règle décrite en français trouve le dossier nommé : « Téléchargements », « Bureau », « Images », « Vidéos » ou « Musique ».
+- Décocher plusieurs formats dans un dossier source, ou écrire « laisse les gif, les heic », les écarte tous du plan. Seul le premier l’était.
+- Dans Découvrir, « photos de chiens » et « pictures with dogs » cherchent des chiens, même si un de vos dossiers s’appelle « Pictures ». Sift choisissait toutes les photos.
+- Dans Découvrir, « ranger les vidéos dans Vidéos » ne prend que les vidéos. Sift prenait tous les fichiers.
+
+### Limite connue
+
+- La recherche par description comprend mal le français, car le modèle visuel est anglais. « une montgolfière » trouve des photos, « un chien » et « la mer » n’en trouvent aucune. Tapez alors le mot anglais, par exemple « dog ».
 
 ## [0.2.0] - 2026-11-25
 
@@ -120,7 +137,8 @@ Sift catalogue les photos, vidéos, audios et documents là où ils sont déjà.
 - **Mises à jour discrètes** — un changement dans un dossier enregistré ne vérifie que ces fichiers. Un parcours complet, par exemple de Téléchargements, n’a lieu que si vous choisissez Look again.
 - **Jev (optionnel)** — avec une clé enregistrée, Entrée peut ouvrir un écran ou choisir dans une courte liste. Sans clé, ou si la réponse est peu sûre, le résultat local reste. Les pixels et le texte des documents restent sur ce Mac.
 
-[Non publié]: https://github.com/Cyberesia/sift/compare/v0.2.0...HEAD
+[Non publié]: https://github.com/Cyberesia/sift/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/Cyberesia/sift/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Cyberesia/sift/releases/tag/v0.2.0
 [0.1.4]: https://github.com/Cyberesia/sift/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Cyberesia/sift/releases/tag/v0.1.3
